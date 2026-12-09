@@ -1,4 +1,3 @@
-# Dependensi Node (ukurannya besar, bisa diinstal ulang)
 node_modules/
 
 # Rahasia: password database, API key
