@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Peta Jaringan AWS | PinjamInstru</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+  <style>
+    :root {
+      --navy:#102d50; --blue:#2463a5; --light-blue:#eaf3fc;
+      --text:#24364b; --muted:#8290a1; --border:#e6edf4;
+      --bg:#f7f9fc; --green:#23965b; --yellow:#d99a28;
+      --red:#dc4545; --gray:#94a3b8;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Nunito Sans',sans-serif; background:var(--bg); color:var(--text); }
+    header {
+      background:white; border-bottom:1px solid var(--border); padding:15px 6%;
+      display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap;
+    }
+    .brand { display:flex; align-items:center; gap:12px; color:var(--navy); font-size:23px; font-weight:900; }
+    .brand img { width:43px; height:43px; object-fit:contain; }
+    nav { display:flex; align-items:center; gap:28px; flex-wrap:wrap; }
+    nav a { text-decoration:none; color:#627185; font-weight:700; font-size:14px; }
+    nav a:hover, nav a.active { color:var(--blue); }
+    .container { width:88%; max-width:1400px; margin:35px auto 60px; }
+    .page-heading { margin-bottom:25px; }
+    .page-heading h1 { font-size:30px; color:var(--navy); font-weight:900; margin-bottom:7px; }
+    .page-heading p { color:var(--muted); font-size:15px; }
+    .summary { display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-bottom:25px; }
+    .summary-card {
+      background:white; border:1px solid var(--border); border-radius:15px; padding:20px;
+      display:flex; align-items:center; gap:15px; box-shadow:0 3px 12px #14325008;
+    }
+    .summary-icon {
+      width:48px; height:48px; border-radius:13px; display:flex; align-items:center;
+      justify-content:center; font-size:22px; flex-shrink:0;
+    }
+    .icon-total { background:#eaf3fc; } .icon-available { background:#e6f6ed; }
+    .icon-borrowed { background:#fff4dc; } .icon-maintenance { background:#ffebeb; }
+    .summary-card h3 { font-size:25px; font-weight:900; color:var(--navy); line-height:1.1; }
+    .summary-card p { font-size:13px; color:var(--muted); font-weight:700; margin-top:4px; }
+    .content-grid { display:grid; grid-template-columns:350px 1fr; gap:22px; align-items:stretch; }
+    .panel { background:white; border:1px solid var(--border); border-radius:16px; overflow:hidden; box-shadow:0 3px 12px #14325008; }
+    .panel-header { padding:20px; border-bottom:1px solid var(--border); }
+    .panel-header h2, .map-heading h2 { color:var(--navy); font-size:18px; font-weight:900; }
+    .panel-header p, .map-heading p { color:var(--muted); font-size:12px; margin-top:4px; }
+    .search-area { padding:15px 18px 5px; }
+    .search-area input, .search-area select {
+      width:100%; padding:11px 13px; border:1px solid var(--border); border-radius:9px;
+      font-family:inherit; font-size:13px; outline:none; background:white; color:var(--text); margin-bottom:10px;
+    }
+    .search-area input:focus, .search-area select:focus { border-color:var(--blue); }
+    .instrument-list { padding:8px 18px 18px; max-height:530px; overflow-y:auto; }
+    .instrument-item {
+      padding:14px 12px; border:1px solid var(--border); border-radius:11px;
+      margin-top:10px; cursor:pointer; transition:.2s;
+    }
+    .instrument-item:hover { border-color:#a9c9e9; background:#f8fbff; transform:translateY(-1px); }
+    .instrument-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .instrument-id { font-size:12px; color:var(--blue); font-weight:900; }
+    .instrument-name { font-size:14px; font-weight:900; color:var(--navy); margin-top:4px; }
+    .instrument-location { color:var(--muted); font-size:12px; margin-top:5px; }
+    .status { display:inline-block; padding:4px 9px; border-radius:20px; font-size:10px; font-weight:900; white-space:nowrap; }
+    .status.available { color:var(--green); background:#e6f6ed; }
+    .status.borrowed { color:#a66d0c; background:#fff3d8; }
+    .status.maintenance { color:var(--red); background:#ffebeb; }
+    .status.unknown { color:#64748b; background:#edf1f5; }
+    .map-panel { min-height:650px; display:flex; flex-direction:column; }
+    .map-heading {
+      padding:18px 20px; display:flex; justify-content:space-between; align-items:center;
+      flex-wrap:wrap; gap:10px; border-bottom:1px solid var(--border);
+    }
+    .map-label { background:var(--light-blue); color:var(--blue); border-radius:20px; padding:7px 12px; font-size:11px; font-weight:900; }
+    #map { width:100%; flex:1; min-height:570px; z-index:1; }
+    .legend { display:flex; gap:17px; flex-wrap:wrap; padding:15px 20px; border-top:1px solid var(--border); }
+    .legend-item { display:flex; align-items:center; gap:7px; font-size:11px; font-weight:700; color:#64748b; }
+    .legend-dot { width:10px; height:10px; border-radius:50%; }
+    .empty-state { text-align:center; padding:25px 10px; color:var(--muted); font-size:13px; }
+    .leaflet-popup-content-wrapper { border-radius:12px; font-family:'Nunito Sans',sans-serif; }
+    .popup-title { color:var(--navy); font-size:14px; font-weight:900; margin-bottom:7px; }
+    .popup-detail { font-size:12px; color:#64748b; line-height:1.7; }
+    .popup-detail strong { color:var(--text); }
+    footer { text-align:center; padding:20px; color:#9aa7b5; font-size:12px; }
+    @media(max-width:1100px) { .summary { grid-template-columns:repeat(2,1fr); } }
+    @media(max-width:950px) {
+      .content-grid { grid-template-columns:1fr; }
+      .instrument-list { max-height:400px; }
+      .map-panel { min-height:550px; }
+    }
+    @media(max-width:650px) {
+      header { padding:15px 5%; } nav { gap:13px; } nav a { font-size:12px; }
+      .container { width:92%; margin-top:25px; }
+      .page-heading h1 { font-size:24px; }
+      .summary { gap:10px; }
+      .summary-card { padding:14px 11px; gap:9px; }
+      .summary-icon { width:38px; height:38px; font-size:17px; }
+      .summary-card h3 { font-size:21px; } .summary-card p { font-size:11px; }
+      #map { min-height:430px; } .map-panel { min-height:500px; }
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="brand">
+    <img src="assets/logo.svg" alt="Logo PinjamInstru">
+    <span>PinjamInstru</span>
+  </div>
+  <nav>
+    <a href="index.html">Beranda</a>
+    <a href="catalog.html">Katalog</a>
+    <a href="network-map.html" class="active">Peta jaringan</a>
+    <a href="borrowing.html">Pinjam</a>
+    <a href="returning.html">Kembalikan</a>
+  </nav>
+</header>
+
+<main class="container">
+  <section class="page-heading">
+    <h1>Peta Jaringan AWS</h1>
+    <p>Pantau persebaran dan status penggunaan Automatic Weather Station di lingkungan ITB.</p>
+  </section>
+
+  <section class="summary">
+    <div class="summary-card"><div class="summary-icon icon-total">🌐</div><div><h3 id="totalCount">0</h3><p>Total AWS</p></div></div>
+    <div class="summary-card"><div class="summary-icon icon-available">✓</div><div><h3 id="availableCount">0</h3><p>Tersedia</p></div></div>
+    <div class="summary-card"><div class="summary-icon icon-borrowed">📍</div><div><h3 id="borrowedCount">0</h3><p>Dipinjam</p></div></div>
+    <div class="summary-card"><div class="summary-icon icon-maintenance">🔧</div><div><h3 id="maintenanceCount">0</h3><p>Maintenance</p></div></div>
+  </section>
+
+  <section class="content-grid">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Daftar AWS</h2>
+        <p>Informasi seluruh unit AWS yang terdaftar</p>
+      </div>
+      <div class="search-area">
+        <input type="text" id="searchInput" placeholder="Cari ID atau nama AWS...">
+        <select id="statusFilter">
+          <option value="all">Semua Status</option>
+          <option value="available">Tersedia</option>
+          <option value="borrowed">Dipinjam</option>
+          <option value="maintenance">Maintenance</option>
+          <option value="unknown">Belum Di-setup</option>
+        </select>
+      </div>
+      <div class="instrument-list" id="instrumentList"></div>
+    </div>
+
+    <div class="panel map-panel">
+      <div class="map-heading">
+        <div><h2>Persebaran Lokasi AWS</h2><p>Lokasi unit AWS yang sedang digunakan</p></div>
+        <span class="map-label">ITB Ganesha</span>
+      </div>
+      <div id="map"></div>
+      <div class="legend">
+        <div class="legend-item"><span class="legend-dot" style="background:#23965b"></span>Tersedia</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#d99a28"></span>Dipinjam</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#dc4545"></span>Maintenance</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#94a3b8"></span>Belum Di-setup</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>© 2026 PinjamInstru | Sistem Peminjaman Instrumen Meteorologi</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  // DATA DEMONSTRASI: sesuaikan dengan inventaris nyata sebelum website dipublikasikan.
+  const instruments = [
+    {id:"AWS-001",name:"Automatic Weather Station 001",status:"borrowed",location:"Lapangan Sipil ITB",lat:-6.8913,lng:107.6094,borrower:"Mahasiswa Meteorologi",period:"7–10 Desember 2026",updated:"7 Desember 2026"},
+    {id:"AWS-002",name:"Automatic Weather Station 002",status:"borrowed",location:"Parkiran SBM ITB",lat:-6.8888,lng:107.6108,borrower:"Mahasiswa Meteorologi",period:"7–9 Desember 2026",updated:"7 Desember 2026"},
+    {id:"AWS-003",name:"Automatic Weather Station 003",status:"borrowed",location:"Kolam Intel ITB",lat:-6.8903521,lng:107.6103678,borrower:"Mahasiswa Meteorologi",period:"7–10 Desember 2026",updated:"7 Desember 2026"},
+    {id:"AWS-004",name:"Automatic Weather Station 004",status:"available",location:"Laboratorium Meteorologi ITB",lat:null,lng:null,borrower:"-",period:"-",updated:"7 Desember 2026"},
+    {id:"AWS-005",name:"Automatic Weather Station 005",status:"available",location:"Laboratorium Meteorologi ITB",lat:null,lng:null,borrower:"-",period:"-",updated:"7 Desember 2026"},
+    {id:"AWS-006",name:"Automatic Weather Station 006",status:"available",location:"Laboratorium Meteorologi ITB",lat:null,lng:null,borrower:"-",period:"-",updated:"7 Desember 2026"},
+    {id:"AWS-007",name:"Automatic Weather Station 007",status:"maintenance",location:"Laboratorium Meteorologi ITB",lat:null,lng:null,borrower:"-",period:"-",updated:"7 Desember 2026"},
+    {id:"AWS-008",name:"Automatic Weather Station 008",status:"unknown",location:"Belum ditentukan",lat:null,lng:null,borrower:"-",period:"-",updated:"Belum di-setup"},
+    {id:"AWS-009",name:"Automatic Weather Station 009",status:"unknown",location:"Belum ditentukan",lat:null,lng:null,borrower:"-",period:"-",updated:"Belum di-setup"}
+  ];
+
+  const statusLabels = {
+    available:"Tersedia", borrowed:"Dipinjam",
+    maintenance:"Maintenance", unknown:"Belum Di-setup"
+  };
+  const markerColors = {
+    available:"#23965b", borrowed:"#d99a28",
+    maintenance:"#dc4545", unknown:"#94a3b8"
+  };
+
+  const map = L.map("map").setView([-6.8903,107.6103],17);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(map);
+
+  const markerObjects = {};
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    })[char]);
+  }
+
+  function renderMarkers(data) {
+    Object.values(markerObjects).forEach(marker => map.removeLayer(marker));
+    Object.keys(markerObjects).forEach(key => delete markerObjects[key]);
+
+    data.forEach(item => {
+      if (item.status !== "borrowed" || item.lat == null || item.lng == null) return;
+
+      const marker = L.circleMarker([item.lat,item.lng], {
+        radius:10, color:"#fff", weight:3,
+        fillColor:markerColors[item.status], fillOpacity:1
+      }).addTo(map);
+
+      marker.bindPopup(`
+        <div class="popup-title">${escapeHTML(item.name)}</div>
+        <div class="popup-detail">
+          <strong>ID:</strong> ${escapeHTML(item.id)}<br>
+          <strong>Status:</strong> ${escapeHTML(statusLabels[item.status])}<br>
+          <strong>Lokasi:</strong> ${escapeHTML(item.location)}<br>
+          <strong>Peminjam:</strong> ${escapeHTML(item.borrower)}<br>
+          <strong>Periode:</strong> ${escapeHTML(item.period)}<br>
+          <strong>Pembaruan:</strong> ${escapeHTML(item.updated)}
+        </div>
+      `);
+      markerObjects[item.id] = marker;
+    });
+  }
+
+  function renderList(data) {
+    const list = document.getElementById("instrumentList");
+    if (!data.length) {
+      list.innerHTML = '<div class="empty-state">Tidak ada AWS yang sesuai dengan pencarian.</div>';
+      return;
+    }
+
+    list.innerHTML = data.map(item => `
+      <div class="instrument-item" data-id="${escapeHTML(item.id)}">
+        <div class="instrument-top">
+          <span class="instrument-id">${escapeHTML(item.id)}</span>
+          <span class="status ${escapeHTML(item.status)}">${escapeHTML(statusLabels[item.status])}</span>
+        </div>
+        <div class="instrument-name">${escapeHTML(item.name)}</div>
+        <div class="instrument-location">📍 ${escapeHTML(item.location)}</div>
+      </div>
+    `).join("");
+
+    list.querySelectorAll(".instrument-item").forEach(card => {
+      card.addEventListener("click", () => focusInstrument(card.dataset.id));
+    });
+  }
+
+  function updateSummary() {
+    document.getElementById("totalCount").textContent = instruments.length;
+    document.getElementById("availableCount").textContent = instruments.filter(x => x.status === "available").length;
+    document.getElementById("borrowedCount").textContent = instruments.filter(x => x.status === "borrowed").length;
+    document.getElementById("maintenanceCount").textContent = instruments.filter(x => x.status === "maintenance").length;
+  }
+
+  function filterInstruments() {
+    const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+    const selectedStatus = document.getElementById("statusFilter").value;
+
+    const filtered = instruments.filter(item => {
+      const matchesKeyword = `${item.id} ${item.name} ${item.location}`.toLowerCase().includes(keyword);
+      const matchesStatus = selectedStatus === "all" || item.status === selectedStatus;
+      return matchesKeyword && matchesStatus;
+    });
+
+    renderList(filtered);
+    renderMarkers(filtered);
+  }
+
+  function focusInstrument(id) {
+    const item = instruments.find(x => x.id === id);
+    if (!item) return;
+
+    const marker = markerObjects[item.id];
+    if (marker) {
+      map.setView([item.lat,item.lng],19);
+      marker.openPopup();
+    } else {
+      alert(`${item.id}\nStatus: ${statusLabels[item.status]}\nLokasi: ${item.location}`);
+    }
+  }
+
+  document.getElementById("searchInput").addEventListener("input",filterInstruments);
+  document.getElementById("statusFilter").addEventListener("change",filterInstruments);
+
+  updateSummary();
+  renderList(instruments);
+  renderMarkers(instruments);
+</script>
+</body>
+</html>

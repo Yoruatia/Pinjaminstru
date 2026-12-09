@@ -1,23 +1,42 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+
   <title>PinjamInstru - Peminjaman Instrumen Laboratorium Meteorologi</title>
+
   <meta name="description" content="Lihat katalog instrumen meteorologi dan pinjam alat dari laboratorium.">
+
+  <!-- CSS utama -->
   <link rel="stylesheet" href="css/style.css">
+
+  <!-- Leaflet CSS untuk peta -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  >
 </head>
+
 <body>
 
+  <!-- NAVBAR -->
   <header class="navbar">
     <div class="container">
-      <a class="brand" href="index.html"><svg class="brand-logo" viewBox="0 0 32 44" width="26" height="36" aria-hidden="true">
+
+      <a class="brand" href="index.html">
+        <svg class="brand-logo" viewBox="0 0 32 44" width="26" height="36" aria-hidden="true">
           <circle cx="16" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="4.5"/>
           <circle cx="16" cy="31" r="10" fill="none" stroke="#1d63d6" stroke-width="4.5"/>
           <circle cx="16" cy="21.5" r="2.6" fill="#f5b82e"/>
-        </svg><span>PinjamInstru</span></a>
-      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+        </svg>
+        <span>PinjamInstru</span>
+      </a>
+
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links">
+        Menu
+      </button>
+
       <ul class="nav-links" id="nav-links">
         <li><a href="index.html" aria-current="page">Beranda</a></li>
         <li><a href="catalog.html">Katalog</a></li>
@@ -25,77 +44,219 @@
         <li><a href="borrowing.html">Pinjam</a></li>
         <li><a href="returning.html">Kembalikan</a></li>
       </ul>
+
     </div>
   </header>
 
-  <main>
-    <section class="hero">
-  <div class="container hero-inner">
-    <div class="hero-text">
-      <h1>Pinjam instrumen meteorologi dari laboratorium</h1>
-      <p>Cek alat yang tersedia, isi formulir peminjaman, dan lihat di mana saja stasiun pengamatan kami berada.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="catalog.html">Lihat katalog</a>
-        <a class="btn btn-outline" href="borrowing.html">Ajukan peminjaman</a>
-      </div>
-    </div>
-    <aside class="hero-card" aria-labelledby="hero-card-title">
-      <h2 id="hero-card-title">Status alat hari ini</h2>
-      <ul class="status-list" id="hero-status">
-        <li class="status-empty">Memuat data...</li>
-      </ul>
-      <a class="section-link" href="catalog.html">Lihat semua instrumen</a>
-    </aside>
-  </div>
-</section>
 
+  <main>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+      <div class="container hero-inner">
+
+        <div class="hero-text">
+          <h1>Pinjam instrumen meteorologi dari laboratorium</h1>
+
+          <p>
+            Cek alat yang tersedia, isi formulir peminjaman,
+            dan lihat di mana saja stasiun pengamatan kami berada.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="catalog.html">
+              Lihat katalog
+            </a>
+
+            <a class="btn btn-outline" href="borrowing.html">
+              Ajukan peminjaman
+            </a>
+          </div>
+        </div>
+
+        <aside class="hero-card" aria-labelledby="hero-card-title">
+          <h2 id="hero-card-title">Status alat hari ini</h2>
+
+          <ul class="status-list" id="hero-status">
+            <li class="status-empty">Memuat data...</li>
+          </ul>
+
+          <a class="section-link" href="catalog.html">
+            Lihat semua instrumen
+          </a>
+        </aside>
+
+      </div>
+    </section>
+
+
+    <!-- CARA MEMINJAM -->
     <section class="section section--white">
       <div class="container">
+
         <div class="section-head">
           <h2>Cara meminjam</h2>
         </div>
+
         <ol class="steps">
+
           <li>
             <h3>Pilih alat</h3>
             <p>Cari di katalog dan pastikan statusnya tersedia.</p>
           </li>
+
           <li>
             <h3>Isi formulir</h3>
             <p>Tulis identitas, tujuan, dan tanggal pinjam serta kembali.</p>
           </li>
+
           <li>
             <h3>Tunggu persetujuan</h3>
             <p>Staf laboratorium memeriksa permohonanmu.</p>
           </li>
+
           <li>
             <h3>Ambil dan kembalikan</h3>
             <p>Ambil alat di lab, lalu isi formulir pengembalian saat selesai.</p>
           </li>
+
         </ol>
+
       </div>
     </section>
 
+
+    <!-- JARINGAN STASIUN PENGAMATAN -->
     <section class="section">
       <div class="container network-teaser">
+
         <div>
           <h2>Jaringan stasiun pengamatan</h2>
-          <p>Lihat titik stasiun cuaca dan hujan di sekitar kampus, lengkap dengan instrumen yang terpasang di tiap stasiun.</p>
-          <a class="btn btn-dark" href="network-map.html">Buka peta</a>
+
+          <p>
+            Lihat titik stasiun cuaca dan hujan di sekitar kampus,
+            lengkap dengan instrumen yang terpasang di tiap stasiun.
+          </p>
+
+          <a class="btn btn-dark" href="network-map.html">
+            Buka peta
+          </a>
         </div>
-        <!-- Placeholder: ganti dengan gambar peta atau mini-map Leaflet nanti -->
-        <div class="map-preview" role="img" aria-label="Pratinjau peta stasiun pengamatan"></div>
+
+        <!-- Mini-map Leaflet -->
+        <div
+          id="home-map"
+          class="map-preview"
+          aria-label="Mini-map jaringan stasiun pengamatan AWS"
+        ></div>
+
       </div>
     </section>
+
   </main>
 
+
+  <!-- FOOTER -->
   <footer class="footer">
     <div class="container">
-      <p><strong>PinjamInstru</strong><br>Laboratorium Meteorologi</p>
-      <p>Kontak pengelola: <a href="mailto:lab@kelompok8.ac.id">lab @meteokelompok8.itb.ac.id</a><br>Jam layanan: Senin-Jumat, 08.00-16.00</p>
+
+      <p>
+        <strong>PinjamInstru</strong><br>
+        Laboratorium Meteorologi
+      </p>
+
+      <p>
+        Kontak pengelola:
+        <a href="mailto:lab@kelompok8.ac.id">
+          lab@meteokelompok8.itb.ac.id
+        </a><br>
+        Jam layanan: Senin-Jumat, 08.00-16.00
+      </p>
+
     </div>
   </footer>
 
+
+  <!-- LEAFLET JAVASCRIPT -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- JAVASCRIPT UTAMA -->
   <script src="js/api.js"></script>
   <script src="js/main.js"></script>
+
+
+  <!-- MINI-MAP BERANDA -->
+  <script>
+    function initHomeMap() {
+
+      const mapElement = document.getElementById("home-map");
+
+      if (!mapElement || typeof L === "undefined") {
+        console.error("Leaflet atau elemen peta tidak ditemukan.");
+        return;
+      }
+
+      // Mencegah peta dibuat berulang kali.
+      if (mapElement._leaflet_id) return;
+
+      const map = L.map("home-map", {
+        scrollWheelZoom: false
+      }).setView([-6.8903, 107.6103], 16);
+
+      // Peta dasar OpenStreetMap.
+      L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+          attribution:
+            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }
+      ).addTo(map);
+
+      // Lokasi AWS demo.
+      // Koordinat perlu diverifikasi sebelum digunakan sebagai lokasi aktual.
+      const stations = [
+        {
+          name: "AWS-001",
+          location: "Lapangan Sipil ITB",
+          lat: -6.8913,
+          lng: 107.6094
+        },
+        {
+          name: "AWS-002",
+          location: "Parkiran SBM ITB",
+          lat: -6.8888,
+          lng: 107.6108
+        },
+        {
+          name: "AWS-003",
+          location: "Kolam Intel ITB",
+          lat: -6.8903521,
+          lng: 107.6103678
+        }
+      ];
+
+      // Menambahkan marker pada peta.
+      stations.forEach(station => {
+
+        L.marker([station.lat, station.lng])
+          .addTo(map)
+          .bindPopup(`
+            <strong>${station.name}</strong><br>
+            ${station.location}
+          `);
+
+      });
+
+      // Menyesuaikan ukuran peta.
+      setTimeout(() => {
+        map.invalidateSize();
+      }, 200);
+
+    }
+
+    // Menjalankan mini-map setelah halaman dimuat.
+    document.addEventListener("DOMContentLoaded", initHomeMap);
+  </script>
+
 </body>
 </html>

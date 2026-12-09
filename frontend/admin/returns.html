@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manajemen Pengembalian | PinjamInstru</title>
+
+  <link rel="stylesheet" href="../css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f5f8fc;
+      color: #24364b;
+      font-family: 'Nunito Sans', sans-serif;
+    }
+
+    .admin-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 245px;
+      background: #102d50;
+      color: white;
+      padding: 25px 17px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-size: 21px;
+      font-weight: 900;
+      padding: 5px 10px 30px;
+    }
+
+    .brand a {
+      color: white;
+      text-decoration: none;
+    }
+
+    .menu-label {
+      color: #a8bfd8;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      padding: 10px;
+    }
+
+    .menu a {
+      display: block;
+      padding: 12px;
+      margin: 4px 0;
+      border-radius: 8px;
+      color: #d3dfec;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .menu a:hover,
+    .menu a.active {
+      background: #254a70;
+      color: white;
+    }
+
+    .main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .topbar {
+      background: white;
+      border-bottom: 1px solid #e6edf4;
+      padding: 18px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .topbar h2 {
+      color: #102d50;
+      font-size: 18px;
+      margin: 0;
+    }
+
+    .admin-label {
+      background: #eaf3fc;
+      color: #2463a5;
+      border-radius: 20px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .content {
+      padding: 30px;
+      max-width: 1500px;
+      margin: auto;
+    }
+
+    .heading {
+      margin-bottom: 25px;
+    }
+
+    .heading h1 {
+      font-size: 27px;
+      color: #102d50;
+      margin: 0;
+    }
+
+    .heading p {
+      color: #8290a1;
+      font-size: 14px;
+      margin-top: 6px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 13px;
+      margin-bottom: 25px;
+    }
+
+    .stat-card {
+      background: white;
+      border: 1px solid #e6edf4;
+      border-radius: 13px;
+      padding: 18px;
+    }
+
+    .stat-card h3 {
+      font-size: 27px;
+      color: #102d50;
+      margin: 0;
+      font-weight: 900;
+    }
+
+    .stat-card p {
+      font-size: 12px;
+      color: #8290a1;
+      margin: 5px 0 0;
+      font-weight: 700;
+    }
+
+    .panel {
+      background: white;
+      border: 1px solid #e6edf4;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .panel-heading {
+      padding: 20px;
+      border-bottom: 1px solid #e6edf4;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .panel-heading h2 {
+      color: #102d50;
+      font-size: 18px;
+      margin: 0;
+    }
+
+    .panel-heading p {
+      color: #8290a1;
+      font-size: 12px;
+      margin: 4px 0 0;
+    }
+
+    .filters {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    input, select {
+      padding: 10px 12px;
+      border: 1px solid #dce5ef;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12px;
+      background: white;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: #2463a5;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 9px 13px;
+      background: #102d50;
+      color: white;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn:hover { background: #2463a5; }
+
+    .btn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .btn-light {
+      background: #eaf3fc;
+      color: #2463a5;
+    }
+
+    .btn-approve {
+      background: #e6f6ed;
+      color: #20834e;
+    }
+
+    .btn-approve:hover { background: #ccebd9; }
+
+    .btn-reject {
+      background: #ffebeb;
+      color: #c43c3c;
+    }
+
+    .btn-reject:hover { background: #fbd5d5; }
+
+    .table-wrapper { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 950px;
+    }
+
+    th {
+      background: #f8fafc;
+      color: #718096;
+      text-align: left;
+      font-size: 11px;
+      padding: 14px 17px;
+    }
+
+    td {
+      padding: 14px 17px;
+      border-top: 1px solid #e6edf4;
+      font-size: 12px;
+      vertical-align: middle;
+    }
+
+    .request-code {
+      color: #2463a5;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .main-text {
+      color: #102d50;
+      font-weight: 800;
+    }
+
+    .muted {
+      color: #8290a1;
+      font-size: 11px;
+      margin-top: 3px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .pending {
+      color: #a66d0c;
+      background: #fff3d8;
+    }
+
+    .approved {
+      color: #20834e;
+      background: #e6f6ed;
+    }
+
+    .rejected {
+      color: #c43c3c;
+      background: #ffebeb;
+    }
+
+    .empty {
+      text-align: center;
+      color: #8290a1;
+      padding: 35px;
+    }
+
+    .action-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .notice {
+      color: #8290a1;
+      font-size: 11px;
+      padding: 14px 20px;
+      border-top: 1px solid #e6edf4;
+    }
+
+    .message {
+      padding: 12px 15px;
+      border-radius: 9px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .message.show { display: block; }
+
+    .message.success {
+      color: #20834e;
+      background: #e6f6ed;
+    }
+
+    .message.error {
+      color: #c43c3c;
+      background: #ffebeb;
+    }
+
+    .message.info {
+      color: #2463a5;
+      background: #eaf3fc;
+    }
+
+    .detail-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10,30,55,.55);
+      z-index: 50;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+    }
+
+    .detail-modal.show { display: flex; }
+
+    .detail-box {
+      background: white;
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 15px;
+      padding: 24px;
+    }
+
+    .detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .detail-header h2 {
+      color: #102d50;
+      font-size: 19px;
+      margin: 0;
+    }
+
+    .close {
+      border: none;
+      background: none;
+      font-size: 25px;
+      cursor: pointer;
+      color: #8290a1;
+    }
+
+    .detail-row {
+      padding: 11px 0;
+      border-bottom: 1px solid #e6edf4;
+    }
+
+    .detail-label {
+      color: #8290a1;
+      font-size: 11px;
+      margin-bottom: 3px;
+    }
+
+    .detail-value {
+      color: #102d50;
+      font-size: 13px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    @media(max-width:1100px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media(max-width:750px) {
+      .sidebar {
+        width: 65px;
+        padding: 15px 6px;
+      }
+
+      .brand {
+        font-size: 0;
+        padding: 5px 0 25px;
+      }
+
+      .menu-label, .menu a span { display: none; }
+
+      .menu a {
+        text-align: center;
+        font-size: 18px;
+        padding: 12px 3px;
+      }
+
+      .content { padding: 20px 12px; }
+      .topbar { padding: 16px; }
+      .stats { gap: 9px; }
+      .stat-card { padding: 13px; }
+      .stat-card h3 { font-size: 22px; }
+
+      .filters { width: 100%; }
+
+      .filters input, .filters select {
+        flex: 1;
+        min-width: 110px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <a href="../index.html">PinjamInstru</a>
+    </div>
+
+    <div class="menu-label">MENU UTAMA</div>
+
+    <nav class="menu">
+      <a href="index.html">▦ <span>Dashboard</span></a>
+      <a href="requests.html">▣ <span>Manajemen Peminjaman</span></a>
+      <a href="returns.html" class="active">↩ <span>Manajemen Pengembalian</span></a>
+      <a href="../catalog.html">▤ <span>Katalog Instrumen</span></a>
+      <a href="../network-map.html">⌖ <span>Peta Jaringan</span></a>
+      <a href="../borrowing.html">⇧ <span>Form Peminjaman</span></a>
+      <a href="../returning.html">⇩ <span>Pengembalian</span></a>
+    </nav>
+  </aside>
+
+  <main class="main">
+
+    <header class="topbar">
+      <h2>Dashboard Admin</h2>
+      <span class="admin-label">Administrator</span>
+    </header>
+
+    <section class="content">
+
+      <div class="heading">
+        <h1>Manajemen Pengembalian</h1>
+        <p>Periksa kondisi instrumen dan verifikasi pengembalian dari peminjam.</p>
+      </div>
+
+      <div id="page-message" class="message" role="status" aria-live="polite"></div>
+
+      <section class="stats">
+
+        <div class="stat-card">
+          <h3 id="totalReturns">0</h3>
+          <p>Total Pengembalian</p>
+        </div>
+
+        <div class="stat-card">
+          <h3 id="pendingReturns">0</h3>
+          <p>Menunggu Verifikasi</p>
+        </div>
+
+        <div class="stat-card">
+          <h3 id="approvedReturns">0</h3>
+          <p>Dikonfirmasi</p>
+        </div>
+
+        <div class="stat-card">
+          <h3 id="rejectedReturns">0</h3>
+          <p>Ditolak</p>
+        </div>
+
+      </section>
+
+      <section class="panel">
+
+        <div class="panel-heading">
+          <div>
+            <h2>Daftar Pengajuan Pengembalian</h2>
+            <p id="resultCount">Memuat data...</p>
+          </div>
+
+          <div class="filters">
+            <input type="search" id="searchInput"
+              placeholder="Cari nama, NIM, kode...">
+
+            <select id="statusFilter">
+              <option value="all">Semua status</option>
+              <option value="pending">Menunggu Verifikasi</option>
+              <option value="approved">Dikonfirmasi</option>
+              <option value="rejected">Ditolak</option>
+            </select>
+
+            <button class="btn btn-light" id="refreshButton">
+              ↻ Perbarui
+            </button>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>NOMOR PENGEMBALIAN</th>
+                <th>PEMINJAM</th>
+                <th>INSTRUMEN</th>
+                <th>TANGGAL KEMBALI</th>
+                <th>KONDISI ALAT</th>
+                <th>STATUS</th>
+                <th>AKSI</th>
+              </tr>
+            </thead>
+
+            <tbody id="returnTable"></tbody>
+          </table>
+        </div>
+
+        <div class="notice">
+          Data pengembalian disimpan sementara pada browser melalui localStorage.
+        </div>
+
+      </section>
+
+    </section>
+  </main>
+</div>
+
+
+<!-- MODAL DETAIL -->
+
+<div class="detail-modal" id="detailModal">
+  <div class="detail-box">
+
+    <div class="detail-header">
+      <h2>Detail Pengembalian</h2>
+      <button class="close" id="closeDetail">&times;</button>
+    </div>
+
+    <div id="detailContent"></div>
+
+  </div>
+</div>
+
+
+<script src="../js/api.js"></script>
+
+<script>
+/* ==========================================================
+   MANAJEMEN PENGEMBALIAN PINJAMINSTRU
+   ========================================================== */
+
+const RETURN_KEY = "pinjaminstru_return_requests";
+
+let returns = [];
+let instruments = [];
+
+const returnTable = document.getElementById("returnTable");
+const searchInput = document.getElementById("searchInput");
+const statusFilter = document.getElementById("statusFilter");
+const pageMessage = document.getElementById("page-message");
+
+
+/* ---------- Helper ---------- */
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function formatDate(value) {
+  if (!value) return "-";
+
+  const date = new Date(value + "T00:00:00");
+
+  if (Number.isNaN(date.getTime())) return value;
+
+  return date.toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric"
+  });
+}
+
+function conditionLabel(condition) {
+  return {
+    good: "Baik",
+    needs_cleaning: "Baik, perlu dibersihkan",
+    damaged: "Rusak / tidak berfungsi"
+  }[condition] || condition || "-";
+}
+
+function statusLabel(status) {
+  return {
+    pending: "Menunggu Verifikasi",
+    approved: "Dikonfirmasi",
+    rejected: "Ditolak"
+  }[status] || status || "-";
+}
+
+function showMessage(message, type = "info") {
+  pageMessage.textContent = message;
+  pageMessage.className = `message show ${type}`;
+}
+
+
+/* ---------- Membaca data pengembalian ---------- */
+
+function getReturns() {
+  try {
+    const saved = localStorage.getItem(RETURN_KEY);
+    const parsed = saved ? JSON.parse(saved) : [];
+
+    return Array.isArray(parsed) ? parsed : [];
+
+  } catch (error) {
+    console.error("Gagal membaca pengembalian:", error);
+    return [];
+  }
+}
+
+
+/* ---------- Menyimpan data pengembalian ---------- */
+
+function saveReturns() {
+  localStorage.setItem(
+    RETURN_KEY,
+    JSON.stringify(returns)
+  );
+}
+
+
+/* ---------- Statistik ---------- */
+
+function renderStats() {
+  document.getElementById("totalReturns").textContent =
+    returns.length;
+
+  document.getElementById("pendingReturns").textContent =
+    returns.filter(item => item.status === "pending").length;
+
+  document.getElementById("approvedReturns").textContent =
+    returns.filter(item => item.status === "approved").length;
+
+  document.getElementById("rejectedReturns").textContent =
+    returns.filter(item => item.status === "rejected").length;
+}
+
+
+/* ---------- Tabel pengembalian ---------- */
+
+function renderTable() {
+  const keyword = searchInput.value.trim().toLowerCase();
+  const selectedStatus = statusFilter.value;
+
+  const filtered = returns.filter(item => {
+    const searchable = [
+      item.return_id,
+      item.request_id,
+      item.borrower_name,
+      item.borrower_id,
+      item.instrument_code,
+      item.instrument_name
+    ].join(" ").toLowerCase();
+
+    return searchable.includes(keyword) &&
+      (selectedStatus === "all" || item.status === selectedStatus);
+  });
+
+  document.getElementById("resultCount").textContent =
+    `${filtered.length} dari ${returns.length} pengajuan`;
+
+  if (filtered.length === 0) {
+    returnTable.innerHTML = `
+      <tr>
+        <td colspan="7" class="empty">
+          Belum ada pengajuan pengembalian.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  returnTable.innerHTML = filtered.map(item => `
+    <tr>
+      <td>
+        <div class="request-code">
+          ${escapeHTML(item.return_id)}
+        </div>
+        <div class="muted">
+          ${escapeHTML(item.request_id)}
+        </div>
+      </td>
+
+      <td>
+        <div class="main-text">
+          ${escapeHTML(item.borrower_name)}
+        </div>
+        <div class="muted">
+          ${escapeHTML(item.borrower_id)}
+        </div>
+      </td>
+
+      <td>
+        <div class="main-text">
+          ${escapeHTML(item.instrument_name)}
+        </div>
+        <div class="muted">
+          ${escapeHTML(item.instrument_code)}
+        </div>
+      </td>
+
+      <td>${formatDate(item.actual_return_date)}</td>
+
+      <td>${escapeHTML(item.condition_label || conditionLabel(item.condition))}</td>
+
+      <td>
+        <span class="badge ${escapeHTML(item.status)}">
+          ${escapeHTML(statusLabel(item.status))}
+        </span>
+      </td>
+
+      <td>
+        <div class="action-group">
+
+          <button class="btn btn-light"
+            data-action="detail"
+            data-id="${escapeHTML(item.return_id)}">
+            Detail
+          </button>
+
+          ${item.status === "pending" ? `
+            <button class="btn btn-approve"
+              data-action="approve"
+              data-id="${escapeHTML(item.return_id)}">
+              Konfirmasi
+            </button>
+
+            <button class="btn btn-reject"
+              data-action="reject"
+              data-id="${escapeHTML(item.return_id)}">
+              Tolak
+            </button>
+          ` : ""}
+
+        </div>
+      </td>
+    </tr>
+  `).join("");
+}
+
+
+/* ---------- Render halaman ---------- */
+
+function renderAll() {
+  renderStats();
+  renderTable();
+}
+
+
+/* ---------- Detail pengembalian ---------- */
+
+function showDetail(returnId) {
+  const item = returns.find(request =>
+    request.return_id === returnId
+  );
+
+  if (!item) return;
+
+  const rows = [
+    ["Nomor Pengembalian", item.return_id],
+    ["Nomor Peminjaman", item.request_id],
+    ["Nama Peminjam", item.borrower_name],
+    ["NIM / NIP", item.borrower_id],
+    ["Email", item.borrower_email],
+    ["Nomor Telepon", item.borrower_phone],
+    ["Kode Instrumen", item.instrument_code],
+    ["Nama Instrumen", item.instrument_name],
+    ["Jumlah Alat", item.quantity],
+    ["Tanggal Pengembalian", formatDate(item.actual_return_date)],
+    ["Kondisi Instrumen", item.condition_label || conditionLabel(item.condition)],
+    ["Catatan Pengembalian", item.notes || "-"],
+    ["Status", statusLabel(item.status)]
+  ];
+
+  document.getElementById("detailContent").innerHTML =
+    rows.map(([label, value]) => `
+      <div class="detail-row">
+        <div class="detail-label">${escapeHTML(label)}</div>
+        <div class="detail-value">${escapeHTML(value)}</div>
+      </div>
+    `).join("");
+
+  document.getElementById("detailModal").classList.add("show");
+}
+
+function closeDetail() {
+  document.getElementById("detailModal").classList.remove("show");
+}
+
+document.getElementById("closeDetail")
+  .addEventListener("click", closeDetail);
+
+document.getElementById("detailModal")
+  .addEventListener("click", event => {
+    if (event.target.id === "detailModal") {
+      closeDetail();
+    }
+  });
+
+
+/* ---------- Konfirmasi pengembalian ---------- */
+
+async function approveReturn(returnId) {
+  const item = returns.find(request =>
+    request.return_id === returnId
+  );
+
+  if (!item || item.status !== "pending") {
+    showMessage("Pengajuan ini sudah diproses.", "error");
+    return;
+  }
+
+  const confirmed = confirm(
+    `Konfirmasi pengembalian ${item.instrument_name} dari ${item.borrower_name}?`
+  );
+
+  if (!confirmed) return;
+
+  try {
+    // Ambil inventaris terbaru.
+    instruments = await getInstruments();
+
+    const instrument = instruments.find(device =>
+      String(device.instrument_id) === String(item.instrument_id)
+    );
+
+    if (!instrument) {
+      showMessage(
+        "Instrumen tidak ditemukan dalam inventaris.",
+        "error"
+      );
+      return;
+    }
+
+    if (instrument.status !== "borrowed") {
+      showMessage(
+        "Status instrumen bukan Dipinjam. Periksa inventaris terlebih dahulu.",
+        "error"
+      );
+      return;
+    }
+
+    // Kondisi alat menentukan status inventaris.
+    if (item.condition === "good") {
+      instrument.status = "available";
+    } else {
+      instrument.status = "maintenance";
+    }
+
+    const inventorySaved = saveInstruments(instruments);
+
+    if (inventorySaved === false) {
+      throw new Error("Gagal menyimpan inventaris.");
+    }
+
+    item.status = "approved";
+    item.approved_at = new Date().toISOString();
+
+    saveReturns();
+
+    returns = getReturns();
+    renderAll();
+
+    if (item.condition === "good") {
+      showMessage(
+        "Pengembalian berhasil dikonfirmasi. Status instrumen berubah menjadi Tersedia.",
+        "success"
+      );
+    } else {
+      showMessage(
+        "Pengembalian berhasil dikonfirmasi. Instrumen masuk ke status Perawatan karena kondisinya perlu diperiksa.",
+        "success"
+      );
+    }
+
+  } catch (error) {
+    console.error("Gagal mengonfirmasi pengembalian:", error);
+
+    showMessage(
+      "Terjadi kesalahan saat mengonfirmasi pengembalian. Periksa penyimpanan data.",
+      "error"
+    );
+  }
+}
+
+
+/* ---------- Menolak pengembalian ---------- */
+
+function rejectReturn(returnId) {
+  const item = returns.find(request =>
+    request.return_id === returnId
+  );
+
+  if (!item || item.status !== "pending") {
+    showMessage("Pengajuan ini sudah diproses.", "error");
+    return;
+  }
+
+  const confirmed = confirm(
+    `Tolak pengembalian ${item.instrument_name} dari ${item.borrower_name}?`
+  );
+
+  if (!confirmed) return;
+
+  try {
+    item.status = "rejected";
+    item.rejected_at = new Date().toISOString();
+
+    saveReturns();
+
+    returns = getReturns();
+    renderAll();
+
+    showMessage(
+      "Pengajuan pengembalian ditolak. Status instrumen tetap Dipinjam.",
+      "success"
+    );
+
+  } catch (error) {
+    console.error("Gagal menolak pengembalian:", error);
+
+    showMessage(
+      "Pengajuan gagal diperbarui.",
+      "error"
+    );
+  }
+}
+
+
+/* ---------- Event tombol ---------- */
+
+returnTable.addEventListener("click", event => {
+  const button = event.target.closest("button[data-action]");
+
+  if (!button) return;
+
+  const action = button.dataset.action;
+  const returnId = button.dataset.id;
+
+  if (action === "detail") {
+    showDetail(returnId);
+  }
+
+  if (action === "approve") {
+    approveReturn(returnId);
+  }
+
+  if (action === "reject") {
+    rejectReturn(returnId);
+  }
+});
+
+
+/* ---------- Pencarian dan filter ---------- */
+
+searchInput.addEventListener("input", renderTable);
+statusFilter.addEventListener("change", renderTable);
+
+document.getElementById("refreshButton")
+  .addEventListener("click", () => {
+    returns = getReturns();
+    renderAll();
+    showMessage("Daftar pengembalian berhasil diperbarui.", "info");
+  });
+
+
+/* ---------- Sinkronisasi antar-tab ---------- */
+
+window.addEventListener("storage", event => {
+  if (
+    event.key === RETURN_KEY ||
+    event.key === "pinjaminstru_instruments"
+  ) {
+    returns = getReturns();
+    renderAll();
+  }
+});
+
+
+/* ---------- Inisialisasi ---------- */
+
+function initReturns() {
+  returns = getReturns();
+  renderAll();
+}
+
+initReturns();
+
+</script>
+
+</body>
+</html>

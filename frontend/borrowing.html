@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pinjam Instrumen - PinjamInstru</title>
+  <meta name="description" content="Formulir peminjaman instrumen meteorologi laboratorium.">
+  <link rel="stylesheet" href="../css/pinjambalik.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container">
+      <a class="brand" href="index.html"><svg class="brand-logo" viewBox="0 0 32 44" width="26" height="36" aria-hidden="true">
+        <circle cx="16" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="4.5"/>
+        <circle cx="16" cy="31" r="10" fill="none" stroke="#1d63d6" stroke-width="4.5"/>
+        <circle cx="16" cy="21.5" r="2.6" fill="#f5b82e"/>
+      </svg><span>PinjamInstru</span></a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">Beranda</a></li>
+        <li><a href="catalog.html">Katalog</a></li>
+        <li><a href="network-map.html">Peta jaringan</a></li>
+        <li><a href="borrowing.html" aria-current="page">Pinjam</a></li>
+        <li><a href="returning.html">Kembalikan</a></li>
+      </ul>
+    </div>
+  </header>
+
+
+  <main>
+    <section class="page-head">
+      <div class="container">
+        <p class="form-eyebrow">LAYANAN LABORATORIUM</p>
+        <h1>Formulir Peminjaman</h1>
+        <p>Isi informasi peminjaman instrumen meteorologi dengan lengkap. Permohonan akan ditinjau oleh pengelola laboratorium.</p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container form-layout">
+        <form class="form-card" id="borrowing-form">
+          <div class="form-section">
+            <h2>Identitas peminjam</h2>
+            <div class="form-grid">
+              <div class="form-field"><label for="borrower-name">Nama lengkap</label><input type="text" id="borrower-name" name="name" placeholder="Nama lengkap" required></div>
+              <div class="form-field"><label for="borrower-id">NIM / NIP</label><input type="text" id="borrower-id" name="id" placeholder="Nomor identitas" required></div>
+              <div class="form-field"><label for="borrower-email">Email</label><input type="email" id="borrower-email" name="email" placeholder="nama@email.com" required></div>
+              <div class="form-field"><label for="borrower-phone">Nomor telepon</label><input type="text" id="borrower-phone" name="phone" placeholder="08xxxxxxxxxx" required></div>
+              <div class="form-field full"><label for="borrower-affiliation">Program studi / instansi</label><input type="text" id="borrower-affiliation" name="affiliation" placeholder="Program studi atau instansi" required></div>
+            </div>
+          </div>
+          <div class="form-section">
+            <h2>Detail peminjaman</h2>
+            <div class="form-grid">
+              <div class="form-field"><label for="instrument">Instrumen</label><select id="instrument" name="instrument" required><option value="" disabled selected>Pilih instrumen</option><option>Anemometer</option><option>Barometer</option><option>Hygrometer</option><option>Thermometer</option><option>Rain Gauge</option><option>Instrumen lainnya</option></select></div>
+              <div class="form-field"><label for="quantity">Jumlah alat</label><input type="number" id="quantity" name="quantity" min="1" value="1" required></div>
+              <div class="form-field"><label for="borrow-date">Tanggal peminjaman</label><input type="date" id="borrow-date" name="borrow-date" required></div>
+              <div class="form-field"><label for="return-date">Rencana pengembalian</label><input type="date" id="return-date" name="return-date" required></div>
+              <div class="form-field full"><label for="purpose">Tujuan penggunaan</label><textarea id="purpose" name="purpose" rows="4" placeholder="Jelaskan keperluan peminjaman instrumen..." required></textarea></div>
+            </div>
+          </div>
+          <div class="form-actions"><button type="reset" class="btn btn-outline">Reset formulir</button><button type="submit" class="btn btn-primary">Ajukan peminjaman</button></div>
+        </form>
+        <aside class="form-aside">
+          <div class="form-info-card">
+            <span class="info-icon">i</span><h2>Informasi peminjaman</h2>
+            <ul class="info-list"><li>Pastikan instrumen yang dipilih tersedia sebelum mengajukan.</li><li>Isi data diri dan tujuan penggunaan dengan benar.</li><li>Pengajuan akan diperiksa oleh pengelola laboratorium.</li><li>Instrumen wajib dikembalikan sesuai tanggal yang disepakati.</li></ul>
+          </div>
+          <div class="form-info-card form-info-blue"><h3>Jam layanan</h3><p>Senin–Jumat<br><strong>08.00–16.00 WIB</strong></p><p>Laboratorium Meteorologi</p></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><div class="container"><p><strong>PinjamInstru</strong><br>Laboratorium Meteorologi</p><p>Kontak pengelola: <a href="mailto:lab@kelompok8.ac.id">lab @meteokelompok8.itb.ac.id</a><br>Jam layanan: Senin-Jumat, 08.00-16.00</p></div></footer>
+  <script>
+    const navToggle = document.querySelector('.nav-toggle');
+    const navLinks = document.querySelector('.nav-links');
+    navToggle.addEventListener('click', () => { const open = navLinks.classList.toggle('open'); navToggle.setAttribute('aria-expanded', open); });
+    const borrowingForm = document.getElementById('borrowing-form');
+    borrowingForm.addEventListener('submit', event => { event.preventDefault(); alert('Formulir peminjaman berhasil diisi. Pengajuan ini masih berupa demo dan belum tersimpan ke server.'); });
+    const borrowDate = document.getElementById('borrow-date'); const returnDate = document.getElementById('return-date');
+    borrowDate.addEventListener('change', () => { returnDate.min = borrowDate.value; if (returnDate.value && returnDate.value < borrowDate.value) returnDate.value = borrowDate.value; });
+  </script>
+</body>
+</html>

@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Admin | PinjamInstru</title>
+
+<link rel="stylesheet" href="../css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #f5f8fc;
+  color: #24364b;
+  font-family: 'Nunito Sans', sans-serif;
+}
+
+.admin-layout { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 245px;
+  background: #102d50;
+  color: white;
+  padding: 25px 17px;
+  flex-shrink: 0;
+}
+
+.brand {
+  font-size: 21px;
+  font-weight: 900;
+  padding: 5px 10px 30px;
+}
+
+.brand a { color: white; text-decoration: none; }
+
+.menu-label {
+  color: #a8bfd8;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  padding: 10px;
+}
+
+.menu a {
+  display: block;
+  padding: 12px;
+  margin: 4px 0;
+  border-radius: 8px;
+  color: #d3dfec;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.menu a:hover, .menu a.active {
+  background: #254a70;
+  color: white;
+}
+
+.main { flex: 1; min-width: 0; }
+
+.topbar {
+  background: white;
+  border-bottom: 1px solid #e6edf4;
+  padding: 18px 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.topbar h2 {
+  color: #102d50;
+  font-size: 18px;
+  margin: 0;
+}
+
+.admin-label {
+  background: #eaf3fc;
+  color: #2463a5;
+  border-radius: 20px;
+  padding: 7px 13px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.content {
+  padding: 30px;
+  max-width: 1500px;
+  margin: auto;
+}
+
+.heading { margin-bottom: 25px; }
+
+.heading h1 {
+  font-size: 27px;
+  color: #102d50;
+  margin: 0;
+}
+
+.heading p {
+  color: #8290a1;
+  font-size: 14px;
+  margin-top: 6px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 13px;
+  margin-bottom: 25px;
+}
+
+.stat-card {
+  background: white;
+  border: 1px solid #e6edf4;
+  border-radius: 13px;
+  padding: 18px;
+}
+
+.stat-card h3 {
+  font-size: 27px;
+  color: #102d50;
+  margin: 0;
+  font-weight: 900;
+}
+
+.stat-card p {
+  font-size: 12px;
+  color: #8290a1;
+  margin: 5px 0 0;
+  font-weight: 700;
+}
+
+.table-panel {
+  background: white;
+  border: 1px solid #e6edf4;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.panel-heading {
+  padding: 20px;
+  border-bottom: 1px solid #e6edf4;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.panel-heading h2 {
+  color: #102d50;
+  font-size: 18px;
+  margin: 0;
+}
+
+.panel-heading p {
+  color: #8290a1;
+  font-size: 12px;
+  margin: 4px 0 0;
+}
+
+.filters {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+input, select {
+  padding: 10px 12px;
+  border: 1px solid #dce5ef;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12px;
+  background: white;
+  outline: none;
+}
+
+input:focus, select:focus { border-color: #2463a5; }
+
+.btn {
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 15px;
+  background: #102d50;
+  color: white;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn:hover { background: #2463a5; }
+
+.btn-light {
+  background: #eaf3fc;
+  color: #2463a5;
+}
+
+.table-wrapper { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 900px;
+}
+
+th {
+  background: #f8fafc;
+  color: #718096;
+  text-align: left;
+  font-size: 11px;
+  padding: 14px 17px;
+}
+
+td {
+  padding: 14px 17px;
+  border-top: 1px solid #e6edf4;
+  font-size: 12px;
+}
+
+.code {
+  color: #2463a5;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.instrument-name {
+  color: #102d50;
+  font-weight: 800;
+}
+
+.muted {
+  color: #8290a1;
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.available { color: #23965b; background: #e6f6ed; }
+.borrowed { color: #a66d0c; background: #fff3d8; }
+.maintenance { color: #dc4545; background: #ffebeb; }
+.deployed { color: #2463a5; background: #eaf3fc; }
+
+.edit-btn {
+  border: 1px solid #dce8f4;
+  background: #f4f8fc;
+  color: #2463a5;
+  padding: 7px 11px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 11px;
+}
+
+.empty {
+  text-align: center;
+  color: #8290a1;
+  padding: 30px;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(10,30,55,.55);
+  z-index: 50;
+  justify-content: center;
+  align-items: center;
+  padding: 15px;
+}
+
+.modal.show { display: flex; }
+
+.modal-box {
+  background: white;
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 15px;
+  padding: 24px;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.modal-header h2 {
+  color: #102d50;
+  font-size: 19px;
+  margin: 0;
+}
+
+.close {
+  border: none;
+  background: none;
+  font-size: 25px;
+  cursor: pointer;
+  color: #8290a1;
+}
+
+.form-group { margin-bottom: 13px; }
+
+.form-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 900;
+  margin-bottom: 6px;
+}
+
+.form-group input, .form-group select { width: 100%; }
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 20px;
+}
+
+.notice {
+  color: #8290a1;
+  font-size: 11px;
+  padding: 14px 20px;
+  border-top: 1px solid #e6edf4;
+}
+
+@media(max-width:1100px) {
+  .stats { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media(max-width:750px) {
+  .sidebar {
+    width: 65px;
+    padding: 15px 6px;
+  }
+
+  .brand {
+    font-size: 0;
+    padding: 5px 0 25px;
+  }
+
+  .menu-label, .menu a span { display: none; }
+
+  .menu a {
+    text-align: center;
+    font-size: 18px;
+    padding: 12px 3px;
+  }
+
+  .content { padding: 20px 12px; }
+  .topbar { padding: 16px; }
+
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+  }
+
+  .stat-card { padding: 13px; }
+  .stat-card h3 { font-size: 22px; }
+
+  .filters { width: 100%; }
+
+  .filters input, .filters select {
+    flex: 1;
+    min-width: 110px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <a href="../index.html">PinjamInstru</a>
+    </div>
+
+    <div class="menu-label">MENU UTAMA</div>
+
+    <nav class="menu">
+      <a href="index.html" class="active">▦ <span>Dashboard</span></a>
+      <a href="requests.html">▣ <span>Manajemen Peminjaman</span></a>
+      <a href="../catalog.html">▤ <span>Katalog Instrumen</span></a>
+      <a href="../network-map.html">⌖ <span>Peta Jaringan</span></a>
+      <a href="../borrowing.html">⇧ <span>Peminjaman</span></a>
+      <a href="../returning.html">⇩ <span>Pengembalian</span></a>
+    </nav>
+  </aside>
+
+  <main class="main">
+
+    <header class="topbar">
+      <h2>Dashboard Admin</h2>
+      <span class="admin-label">Administrator</span>
+    </header>
+
+    <section class="content">
+
+      <div class="heading">
+        <h1>Manajemen Inventaris</h1>
+        <p>Kelola seluruh instrumen meteorologi Laboratorium Meteorologi.</p>
+      </div>
+
+      <section class="stats">
+        <div class="stat-card">
+          <h3 id="totalCount">0</h3>
+          <p>Total Instrumen</p>
+        </div>
+
+        <div class="stat-card">
+          <h3 id="availableCount">0</h3>
+          <p>Tersedia</p>
+        </div>
+
+        <div class="stat-card">
+          <h3 id="borrowedCount">0</h3>
+          <p>Dipinjam</p>
+        </div>
+
+        <div class="stat-card">
+          <h3 id="maintenanceCount">0</h3>
+          <p>Perawatan</p>
+        </div>
+
+        <div class="stat-card">
+          <h3 id="deployedCount">0</h3>
+          <p>Terpasang di Stasiun</p>
+        </div>
+      </section>
+
+      <section class="table-panel">
+
+        <div class="panel-heading">
+          <div>
+            <h2>Daftar Inventaris Instrumen</h2>
+            <p id="resultCount">Memuat data instrumen...</p>
+          </div>
+
+          <div class="filters">
+            <input id="searchInput" type="search"
+              placeholder="Cari nama, kode, merek...">
+
+            <select id="categoryFilter">
+              <option value="all">Semua kategori</option>
+            </select>
+
+            <select id="statusFilter">
+              <option value="all">Semua status</option>
+              <option value="available">Tersedia</option>
+              <option value="borrowed">Dipinjam</option>
+              <option value="maintenance">Perawatan</option>
+              <option value="deployed">Terpasang di stasiun</option>
+            </select>
+
+            <button class="btn" onclick="openAddModal()">
+              + Tambah Instrumen
+            </button>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>KODE INSTRUMEN</th>
+                <th>NAMA INSTRUMEN</th>
+                <th>KATEGORI</th>
+                <th>MEREK / MODEL</th>
+                <th>KONDISI</th>
+                <th>STATUS</th>
+                <th>AKSI</th>
+              </tr>
+            </thead>
+            <tbody id="instrumentTable"></tbody>
+          </table>
+        </div>
+
+        <div class="notice">
+          Perubahan data disimpan pada browser ini melalui localStorage.
+        </div>
+
+      </section>
+    </section>
+  </main>
+</div>
+
+<!-- MODAL FORM -->
+
+<div class="modal" id="instrumentModal">
+  <div class="modal-box">
+
+    <div class="modal-header">
+      <h2 id="modalTitle">Tambah Instrumen</h2>
+      <button class="close" onclick="closeModal()">×</button>
+    </div>
+
+    <form id="instrumentForm">
+
+      <div class="form-group">
+        <label for="instrumentCode">Kode Instrumen</label>
+        <input id="instrumentCode" required>
+      </div>
+
+      <div class="form-group">
+        <label for="instrumentName">Nama Instrumen</label>
+        <input id="instrumentName" required>
+      </div>
+
+      <div class="form-group">
+        <label for="instrumentCategory">Kategori</label>
+        <input id="instrumentCategory" required
+          placeholder="Contoh: Wind Measurement">
+      </div>
+
+      <div class="form-group">
+        <label for="instrumentBrand">Merek</label>
+        <input id="instrumentBrand" required>
+      </div>
+
+      <div class="form-group">
+        <label for="instrumentModel">Model</label>
+        <input id="instrumentModel" required>
+      </div>
+
+      <div class="form-group">
+        <label for="instrumentCondition">Kondisi Instrumen</label>
+        <select id="instrumentCondition">
+          <option value="good">Baik</option>
+          <option value="fair">Cukup</option>
+          <option value="poor">Kurang Baik</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="instrumentStatus">Status Instrumen</label>
+        <select id="instrumentStatus">
+          <option value="available">Tersedia</option>
+          <option value="borrowed">Dipinjam</option>
+          <option value="maintenance">Perawatan</option>
+          <option value="deployed">Terpasang di stasiun</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="instrumentDescription">Deskripsi</label>
+        <input id="instrumentDescription"
+          placeholder="Keterangan instrumen">
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light"
+          onclick="closeModal()">Batal</button>
+        <button type="submit" class="btn">Simpan Data</button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+
+<script>
+const labels = {
+  available: "Tersedia",
+  borrowed: "Dipinjam",
+  maintenance: "Perawatan",
+  deployed: "Terpasang di stasiun"
+};
+
+let instruments = [];
+let editingId = null;
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function conditionLabel(condition) {
+  return {
+    good: "Baik",
+    fair: "Cukup",
+    poor: "Kurang Baik"
+  }[condition] || condition || "-";
+}
+
+// Simpan melalui fungsi dari api.js
+function saveData() {
+  if (typeof saveInstruments !== "function") {
+    throw new Error("Fungsi saveInstruments() tidak ditemukan di api.js");
+  }
+
+  saveInstruments(instruments);
+}
+
+function renderStats() {
+  document.getElementById("totalCount").textContent =
+    instruments.length;
+
+  document.getElementById("availableCount").textContent =
+    instruments.filter(i => i.status === "available").length;
+
+  document.getElementById("borrowedCount").textContent =
+    instruments.filter(i => i.status === "borrowed").length;
+
+  document.getElementById("maintenanceCount").textContent =
+    instruments.filter(i => i.status === "maintenance").length;
+
+  document.getElementById("deployedCount").textContent =
+    instruments.filter(i => i.status === "deployed").length;
+}
+
+function renderCategories() {
+  const select = document.getElementById("categoryFilter");
+  const previous = select.value;
+
+  const categories = [...new Set(
+    instruments.map(i => i.category_name).filter(Boolean)
+  )].sort();
+
+  select.innerHTML =
+    '<option value="all">Semua kategori</option>' +
+    categories.map(category =>
+      `<option value="${escapeHTML(category)}">${escapeHTML(category)}</option>`
+    ).join("");
+
+  if (categories.includes(previous)) {
+    select.value = previous;
+  }
+}
+
+function renderTable() {
+  const keyword = document.getElementById("searchInput")
+    .value.toLowerCase();
+
+  const category = document.getElementById("categoryFilter").value;
+  const status = document.getElementById("statusFilter").value;
+
+  const filtered = instruments.filter(item => {
+    const searchable = [
+      item.instrument_code,
+      item.instrument_name,
+      item.brand,
+      item.model,
+      item.category_name
+    ].join(" ").toLowerCase();
+
+    return searchable.includes(keyword) &&
+      (category === "all" || item.category_name === category) &&
+      (status === "all" || item.status === status);
+  });
+
+  document.getElementById("resultCount").textContent =
+    `${filtered.length} dari ${instruments.length} instrumen`;
+
+  const table = document.getElementById("instrumentTable");
+
+  if (!filtered.length) {
+    table.innerHTML = `
+      <tr>
+        <td colspan="7" class="empty">
+          Tidak ada instrumen yang cocok.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  table.innerHTML = filtered.map(item => `
+    <tr>
+      <td class="code">${escapeHTML(item.instrument_code)}</td>
+
+      <td>
+        <div class="instrument-name">
+          ${escapeHTML(item.instrument_name)}
+        </div>
+        <div class="muted">
+          ${escapeHTML(item.description)}
+        </div>
+      </td>
+
+      <td>${escapeHTML(item.category_name)}</td>
+
+      <td>
+        ${escapeHTML(item.brand)}
+        <div class="muted">${escapeHTML(item.model)}</div>
+      </td>
+
+      <td>${escapeHTML(conditionLabel(item.condition))}</td>
+
+      <td>
+        <span class="badge ${escapeHTML(item.status)}">
+          ${escapeHTML(labels[item.status] || item.status)}
+        </span>
+      </td>
+
+      <td>
+        <button class="edit-btn"
+          onclick="editInstrument(${Number(item.instrument_id)})">
+          Edit
+        </button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function renderAll() {
+  renderStats();
+  renderCategories();
+  renderTable();
+}
+
+function openAddModal() {
+  editingId = null;
+
+  document.getElementById("instrumentForm").reset();
+  document.getElementById("modalTitle").textContent = "Tambah Instrumen";
+  document.getElementById("instrumentCode").disabled = false;
+  document.getElementById("instrumentModal").classList.add("show");
+}
+
+function closeModal() {
+  document.getElementById("instrumentModal").classList.remove("show");
+}
+
+function editInstrument(id) {
+  const item = instruments.find(i => i.instrument_id === id);
+  if (!item) return;
+
+  editingId = id;
+
+  document.getElementById("modalTitle").textContent = "Edit Instrumen";
+  document.getElementById("instrumentCode").value = item.instrument_code;
+  document.getElementById("instrumentCode").disabled = true;
+  document.getElementById("instrumentName").value = item.instrument_name;
+  document.getElementById("instrumentCategory").value = item.category_name;
+  document.getElementById("instrumentBrand").value = item.brand;
+  document.getElementById("instrumentModel").value = item.model;
+  document.getElementById("instrumentCondition").value = item.condition;
+  document.getElementById("instrumentStatus").value = item.status;
+  document.getElementById("instrumentDescription").value =
+    item.description || "";
+
+  document.getElementById("instrumentModal").classList.add("show");
+}
+
+document.getElementById("instrumentForm")
+  .addEventListener("submit", event => {
+    event.preventDefault();
+
+    const code = document.getElementById("instrumentCode")
+      .value.trim();
+
+    const duplicate = instruments.some(item =>
+      String(item.instrument_code).toLowerCase() === code.toLowerCase() &&
+      item.instrument_id !== editingId
+    );
+
+    if (duplicate) {
+      alert("Kode instrumen sudah digunakan.");
+      return;
+    }
+
+    const data = {
+      instrument_code: code,
+      instrument_name: document.getElementById("instrumentName").value.trim(),
+      category_name: document.getElementById("instrumentCategory").value.trim(),
+      brand: document.getElementById("instrumentBrand").value.trim(),
+      model: document.getElementById("instrumentModel").value.trim(),
+      condition: document.getElementById("instrumentCondition").value,
+      status: document.getElementById("instrumentStatus").value,
+      description: document.getElementById("instrumentDescription").value.trim()
+    };
+
+    if (editingId !== null) {
+      instruments = instruments.map(item =>
+        item.instrument_id === editingId
+          ? { ...item, ...data }
+          : item
+      );
+    } else {
+      const nextId = Math.max(
+        0,
+        ...instruments.map(i => Number(i.instrument_id) || 0)
+      ) + 1;
+
+      instruments.push({
+        instrument_id: nextId,
+        ...data
+      });
+    }
+
+    try {
+      saveData();
+      closeModal();
+      renderAll();
+      alert("Data instrumen berhasil disimpan.");
+    } catch (error) {
+      console.error(error);
+      alert("Gagal menyimpan data instrumen. Periksa api.js.");
+    }
+  });
+
+document.getElementById("searchInput")
+  .addEventListener("input", renderTable);
+
+document.getElementById("categoryFilter")
+  .addEventListener("change", renderTable);
+
+document.getElementById("statusFilter")
+  .addEventListener("change", renderTable);
+
+async function initAdmin() {
+  try {
+    instruments = await getInstruments();
+    renderAll();
+  } catch (error) {
+    document.getElementById("resultCount").textContent =
+      "Gagal memuat data";
+
+    document.getElementById("instrumentTable").innerHTML = `
+      <tr>
+        <td colspan="7" class="empty">
+          Gagal memuat data instrumen. Periksa api.js.
+        </td>
+      </tr>
+    `;
+
+    console.error(error);
+  }
+}
+
+initAdmin();
+</script>
+
+</body>
+</html>
