@@ -5,8 +5,46 @@
    Data contoh ada di js/mock-data.js (harus dimuat sebelum file ini).
    ========================================================== */
 
-const API_BASE = "http://localhost:3000/api";
-const USE_MOCK = true;
+/* Mode data:
+   - Supabase aktif jika js/config.js berisi URL dan anon key
+     (dan library supabase-js berhasil dimuat).
+   - Selain itu memakai data contoh dari js/mock-data.js. */
+const USE_SUPABASE =
+  typeof SUPABASE_URL !== "undefined" &&
+  typeof SUPABASE_ANON_KEY !== "undefined" &&
+  Boolean(SUPABASE_URL && SUPABASE_ANON_KEY) &&
+  typeof window.supabase !== "undefined";
+
+const USE_MOCK = !USE_SUPABASE;
+
+const db = USE_SUPABASE
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+
+if (!USE_SUPABASE) {
+  console.info("PinjamInstru memakai data contoh (js/config.js belum diisi).");
+}
+
+/* Kode kesalahan dari database, mis. "unit_not_available".
+   Kesalahan lain (jaringan, aturan tabel) menjadi "network" / "unknown". */
+class ApiError extends Error {
+  constructor(code) {
+    super(code);
+    this.code = code;
+  }
+}
+
+function toApiError(error) {
+  if (error instanceof ApiError) return error;
+
+  const message = String((error && error.message) || "");
+
+  if (/^[a-z_]+$/.test(message)) return new ApiError(message);
+  if (/fetch|network|failed to/i.test(message)) return new ApiError("network");
+
+  console.error("Kesalahan dari database:", error);
+  return new ApiError("unknown");
+}
 
 /* Ubah nilai ini setiap data contoh berubah, supaya data lama
    yang tersimpan di browser (localStorage) dibuang otomatis. */
@@ -101,7 +139,40 @@ function saveInstruments(items) {
   }
 }
 
+function mapInstrument(row) {
+  return {
+    instrument_id: row.instrument_id,
+    instrument_code: row.instrument_code,
+    inventory_no: row.inventory_no,
+    instrument_name: row.instrument_name,
+    generic_name: row.generic_name || row.instrument_name,
+    description: row.description,
+    category_name: row.categories ? row.categories.category_name : "",
+    brand: row.brand,
+    model: row.model,
+    acquisition_year: row.acquisition_year,
+    location_name: row.locations ? row.locations.location_name : null,
+    position: row.position,
+    condition: row.condition,
+    status: row.status,
+    has_manual: row.has_manual,
+    notes: row.notes,
+    image_url: row.image_url
+  };
+}
+
 async function getInstruments() {
+  if (USE_SUPABASE) {
+    const { data, error } = await db
+      .from("instruments")
+      .select("*, categories(category_name), locations(location_name)")
+      .order("instrument_code");
+
+    if (error) throw toApiError(error);
+
+    return addInstrumentImages(data.map(mapInstrument));
+  }
+
   const local = readList(STORAGE_KEY);
 
   // Data yang tersimpan di browser diprioritaskan.
@@ -109,23 +180,7 @@ async function getInstruments() {
     return addInstrumentImages(local);
   }
 
-  if (USE_MOCK) {
-    return addInstrumentImages(clone(MOCK_INSTRUMENTS));
-  }
-
-  const response = await fetch(`${API_BASE}/instruments`);
-
-  if (!response.ok) {
-    throw new Error("Gagal mengambil data instrumen.");
-  }
-
-  const data = await response.json();
-
-  if (!Array.isArray(data)) {
-    throw new Error("Format data instrumen tidak valid.");
-  }
-
-  return addInstrumentImages(data);
+  return addInstrumentImages(clone(MOCK_INSTRUMENTS));
 }
 
 function resetLocalInstruments() {
@@ -203,6 +258,99 @@ function addReturn(data) {
   return record;
 }
 
+/* ---------- Mengirim formulir ---------- */
+
+function todayLocalISO() {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+    .toISOString().slice(0, 10);
+}
+
+function plusOneYear(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const day = (m === 2 && d === 29) ? 28 : d; // 29 Feb -> 28 Feb tahun berikutnya
+  const pad = n => String(n).padStart(2, "0");
+
+  return `${y + 1}-${pad(m)}-${pad(day)}`;
+}
+
+/* Mengirim pengajuan peminjaman. Melempar ApiError jika ditolak. */
+async function submitBorrowRequest(data) {
+  if (USE_SUPABASE) {
+    const { error } = await db.rpc("submit_borrow_request", {
+      p_instrument_code: data.instrument_code,
+      p_borrower_name: data.borrower_name,
+      p_borrower_id: data.borrower_id,
+      p_borrower_email: data.borrower_email,
+      p_borrower_phone: data.borrower_phone,
+      p_borrower_affiliation: data.borrower_affiliation,
+      p_borrow_date: data.borrow_date,
+      p_return_date: data.return_date,
+      p_purpose: data.purpose
+    });
+
+    if (error) throw toApiError(error);
+    return;
+  }
+
+  // Mode contoh: aturan yang sama dengan fungsi di database.
+  const unit = (await getInstruments())
+    .find(item => item.instrument_code === data.instrument_code);
+
+  if (!unit) throw new ApiError("unit_not_found");
+  if (unit.status !== "available") throw new ApiError("unit_not_available");
+
+  if (loadRequests().some(r => r.instrument_code === unit.instrument_code && r.status === "pending")) {
+    throw new ApiError("unit_has_pending_request");
+  }
+
+  if (data.borrow_date < todayLocalISO()) throw new ApiError("borrow_date_in_past");
+  if (data.return_date < data.borrow_date) throw new ApiError("return_before_borrow");
+  if (data.return_date > plusOneYear(data.borrow_date)) throw new ApiError("return_too_late");
+
+  addRequest(data);
+}
+
+/* Mengirim pengajuan pengembalian. Melempar ApiError jika ditolak. */
+async function submitReturnRequest(data) {
+  if (USE_SUPABASE) {
+    const { error } = await db.rpc("submit_return", {
+      p_instrument_code: data.instrument_code,
+      p_borrower_id: data.borrower_id,
+      p_actual_return_date: data.actual_return_date,
+      p_condition: data.condition,
+      p_notes: data.notes || null
+    });
+
+    if (error) throw toApiError(error);
+    return;
+  }
+
+  const unit = (await getInstruments())
+    .find(item => item.instrument_code === data.instrument_code);
+
+  if (!unit) throw new ApiError("unit_not_found");
+  if (unit.status !== "borrowed") throw new ApiError("unit_not_borrowed");
+
+  const request = loadRequests()
+    .filter(r => r.status === "approved" && r.instrument_code === unit.instrument_code)
+    .pop();
+
+  if (!request) throw new ApiError("request_not_found");
+
+  if (String(request.borrower_id).toLowerCase() !== String(data.borrower_id).toLowerCase()) {
+    throw new ApiError("borrower_mismatch");
+  }
+
+  if (loadReturns().some(r => r.instrument_code === unit.instrument_code && r.status === "pending")) {
+    throw new ApiError("return_already_submitted");
+  }
+
+  if (data.actual_return_date > todayLocalISO()) throw new ApiError("return_date_in_future");
+
+  addReturn({ ...data, request_id: request.request_id });
+}
+
 /* ---------- Jenis instrumen (nama generik) ---------- */
 
 /* Mengelompokkan unit per nama generik, berurutan sesuai kategori. */
@@ -244,31 +392,53 @@ function latestObservationTime() {
 }
 
 async function getAwsStations() {
-  const instruments = await getInstruments();
+  if (USE_SUPABASE) {
+    const [instruments, stationsRes, obsRes] = await Promise.all([
+      getInstruments(),
+      db.from("stations").select("*").order("station_code"),
+      db.from("station_latest_observation").select("*")
+    ]);
 
-  if (USE_MOCK) {
-    const observedAt = latestObservationTime();
+    if (stationsRes.error) throw toApiError(stationsRes.error);
+    if (obsRes.error) throw toApiError(obsRes.error);
 
-    return AWS_STATIONS.map(station => {
-      const instrument = instruments.find(item =>
-        item.instrument_code === station.instrument_code
-      );
+    return stationsRes.data.map(row => {
+      const instrument = instruments.find(item => item.instrument_id === row.instrument_id);
+      const obs = obsRes.data.find(item => item.station_id === row.station_id);
 
       return {
-        ...clone(station),
+        station_code: row.station_code,
+        station_name: row.station_name,
+        lat: Number(row.latitude),
+        lng: Number(row.longitude),
         instrument,
-        observed_at: observedAt.toISOString()
+        instrument_code: instrument ? instrument.instrument_code : null,
+        observed_at: obs ? obs.observed_at : null,
+        observation: obs ? {
+          temperature: Number(obs.temperature_c),
+          wind_speed: Number(obs.wind_speed_ms),
+          wind_direction: Number(obs.wind_direction_deg),
+          rainfall: Number(obs.rainfall_mm),
+          humidity: Number(obs.humidity_pct)
+        } : null
       };
     });
   }
 
-  const response = await fetch(`${API_BASE}/stations`);
+  const instruments = await getInstruments();
+  const observedAt = latestObservationTime();
 
-  if (!response.ok) {
-    throw new Error("Gagal mengambil data AWS.");
-  }
+  return AWS_STATIONS.map(station => {
+    const instrument = instruments.find(item =>
+      item.instrument_code === station.instrument_code
+    );
 
-  return response.json();
+    return {
+      ...clone(station),
+      instrument,
+      observed_at: observedAt.toISOString()
+    };
+  });
 }
 
 /* ---------- Sinkronisasi antar-tab ---------- */

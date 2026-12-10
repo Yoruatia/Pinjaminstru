@@ -26,7 +26,7 @@ const MOCK_INSTRUMENTS = [
     "condition": "damaged",
     "status": "maintenance",
     "has_manual": true,
-    "description": "Stasiun cuaca otomatis yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
+    "description": "AWS (Automatic Weather Station) yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
     "notes": null,
     "image_url": "assets/images/aws.png",
     "station_code": null
@@ -46,7 +46,7 @@ const MOCK_INSTRUMENTS = [
     "condition": "damaged",
     "status": "maintenance",
     "has_manual": true,
-    "description": "Stasiun cuaca otomatis yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
+    "description": "AWS (Automatic Weather Station) yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
     "notes": null,
     "image_url": "assets/images/aws.png",
     "station_code": null
@@ -66,7 +66,7 @@ const MOCK_INSTRUMENTS = [
     "condition": "damaged",
     "status": "maintenance",
     "has_manual": true,
-    "description": "Stasiun cuaca otomatis yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
+    "description": "AWS (Automatic Weather Station) yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
     "notes": "pembacaan arah angin salah, sensor lain ok",
     "image_url": "assets/images/aws.png",
     "station_code": null
@@ -86,7 +86,7 @@ const MOCK_INSTRUMENTS = [
     "condition": "good",
     "status": "deployed",
     "has_manual": true,
-    "description": "Stasiun cuaca otomatis yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
+    "description": "AWS (Automatic Weather Station) yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
     "notes": null,
     "image_url": "assets/images/aws.png",
     "station_code": "AWS-001"
@@ -106,7 +106,7 @@ const MOCK_INSTRUMENTS = [
     "condition": "good",
     "status": "deployed",
     "has_manual": true,
-    "description": "Stasiun cuaca otomatis yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
+    "description": "AWS (Automatic Weather Station) yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
     "notes": "p3mi",
     "image_url": "assets/images/aws.png",
     "station_code": "AWS-002"
@@ -126,7 +126,7 @@ const MOCK_INSTRUMENTS = [
     "condition": "good",
     "status": "deployed",
     "has_manual": true,
-    "description": "Stasiun cuaca otomatis yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
+    "description": "AWS (Automatic Weather Station) yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
     "notes": "FTSL",
     "image_url": "assets/images/aws.png",
     "station_code": "AWS-003"
@@ -146,7 +146,7 @@ const MOCK_INSTRUMENTS = [
     "condition": "good",
     "status": "deployed",
     "has_manual": true,
-    "description": "Stasiun cuaca otomatis yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
+    "description": "AWS (Automatic Weather Station) yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
     "notes": null,
     "image_url": "assets/images/aws.png",
     "station_code": "AWS-004"
@@ -166,7 +166,7 @@ const MOCK_INSTRUMENTS = [
     "condition": "good",
     "status": "available",
     "has_manual": true,
-    "description": "Stasiun cuaca otomatis yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
+    "description": "AWS (Automatic Weather Station) yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
     "notes": "pak zadrach; windcup longgar",
     "image_url": "assets/images/aws.png",
     "station_code": null
@@ -186,7 +186,7 @@ const MOCK_INSTRUMENTS = [
     "condition": "good",
     "status": "available",
     "has_manual": true,
-    "description": "Stasiun cuaca otomatis yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
+    "description": "AWS (Automatic Weather Station) yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
     "notes": "baru; windcup longgar",
     "image_url": "assets/images/aws.png",
     "station_code": null
@@ -206,7 +206,7 @@ const MOCK_INSTRUMENTS = [
     "condition": "damaged",
     "status": "maintenance",
     "has_manual": true,
-    "description": "Stasiun cuaca otomatis yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
+    "description": "AWS (Automatic Weather Station) yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
     "notes": null,
     "image_url": "assets/images/aws.png",
     "station_code": null
@@ -1606,7 +1606,7 @@ const MOCK_INSTRUMENTS = [
     "condition": "unknown",
     "status": "available",
     "has_manual": null,
-    "description": "Stasiun cuaca otomatis yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
+    "description": "AWS (Automatic Weather Station) yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
     "notes": null,
     "image_url": "assets/images/aws.png",
     "station_code": null

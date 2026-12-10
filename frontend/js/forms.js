@@ -369,6 +369,79 @@ async function setupInstrumentPicker({ statusNeeded, emptyText, hintId }) {
 }
 
 
+/* ---------- Pesan kesalahan dari database ---------- */
+
+const UNIT_GONE_CODES = ["unit_not_available", "unit_has_pending_request", "unit_not_found"];
+
+function showSaveError(title, error) {
+  const offline = error.code === "network";
+
+  showNotice({
+    tone: "error",
+    title: offline ? "Tidak bisa terhubung ke server" : title,
+    message: offline
+      ? "Periksa koneksi internetmu lalu coba lagi."
+      : "Terjadi kendala saat menyimpan formulir. Silakan coba lagi nanti."
+  });
+}
+
+function handleBorrowError(error, unit) {
+  if (UNIT_GONE_CODES.includes(error.code)) {
+    showNotice({
+      tone: "error",
+      title: "Unit tidak tersedia",
+      message: error.code === "unit_has_pending_request"
+        ? `${unit.instrument_code} sedang diajukan orang lain dan menunggu persetujuan. Silakan pilih unit lain.`
+        : `${unit.instrument_code} sudah tidak tersedia. Silakan pilih unit lain.`,
+      onClose: () => window.location.reload()
+    });
+    return;
+  }
+
+  const fieldErrors = {
+    borrow_date_in_past: ["borrow-date", "Tanggal peminjaman tidak boleh sebelum hari ini"],
+    return_before_borrow: ["return-date", "Tanggal pengembalian tidak boleh sebelum tanggal peminjaman"],
+    return_too_late: ["return-date", "Pengembalian maksimal 1 tahun setelah peminjaman"]
+  };
+
+  if (fieldErrors[error.code]) {
+    const [id, message] = fieldErrors[error.code];
+    const control = document.getElementById(id);
+
+    setFieldError(control, message);
+    focusField(control);
+    return;
+  }
+
+  showSaveError("Pengajuan belum tersimpan", error);
+}
+
+function handleReturnError(error) {
+  const unitInput = document.getElementById("instrument-unit");
+  const idInput = document.getElementById("returner-id");
+  const dateInput = document.getElementById("actual-return-date");
+
+  const map = {
+    borrower_mismatch: [idInput, "NIM / NIP tidak sesuai dengan data peminjaman unit ini"],
+    request_not_found: [unitInput, "Data peminjaman yang disetujui untuk unit ini tidak ditemukan"],
+    unit_not_borrowed: [unitInput, "Unit ini tidak sedang dipinjam"],
+    unit_not_found: [unitInput, "Unit tidak ditemukan"],
+    return_already_submitted: [unitInput, "Pengembalian unit ini sudah diajukan dan menunggu verifikasi pengelola"],
+    return_date_in_future: [dateInput, "Tanggal pengembalian tidak boleh melewati hari ini"],
+    return_before_borrow: [dateInput, "Tanggal pengembalian tidak boleh sebelum tanggal peminjaman"]
+  };
+
+  if (map[error.code]) {
+    const [control, message] = map[error.code];
+
+    setFieldError(control, message);
+    focusField(control);
+    return;
+  }
+
+  showSaveError("Pengembalian belum tersimpan", error);
+}
+
 /* ---------- Formulir peminjaman ---------- */
 
 async function initBorrowingForm() {
@@ -421,22 +494,12 @@ async function initBorrowingForm() {
 
     const unit = picker.selected();
 
+    const submitButton = form.querySelector("button[type=submit]");
+
+    submitButton.disabled = true;
+
     try {
-      // Pastikan unit masih tersedia saat formulir dikirim.
-      const latest = (await getInstruments())
-        .find(item => item.instrument_code === unit.instrument_code);
-
-      if (!latest || latest.status !== "available") {
-        showNotice({
-          tone: "error",
-          title: "Unit tidak tersedia",
-          message: `${unit.instrument_code} sudah tidak tersedia. Silakan pilih unit lain.`,
-          onClose: () => window.location.reload()
-        });
-        return;
-      }
-
-      addRequest({
+      await submitBorrowRequest({
         borrower_name: valueOf("borrower-name"),
         borrower_id: valueOf("borrower-id"),
         borrower_email: valueOf("borrower-email"),
@@ -459,13 +522,10 @@ async function initBorrowingForm() {
       });
 
     } catch (error) {
-      console.error("Gagal menyimpan pengajuan:", error);
+      handleBorrowError(toApiError(error), unit);
 
-      showNotice({
-        tone: "error",
-        title: "Pengajuan belum tersimpan",
-        message: "Terjadi kendala saat menyimpan formulir. Silakan coba lagi."
-      });
+    } finally {
+      submitButton.disabled = false;
     }
   });
 }
@@ -497,50 +557,18 @@ async function initReturningForm() {
     setTimeout(() => picker.reset(), 0);
   });
 
-  form.addEventListener("submit", event => {
+  form.addEventListener("submit", async event => {
     event.preventDefault();
 
     if (!validateRules(RETURN_RULES)) return;
 
     const unit = picker.selected();
-    const idInput = document.getElementById("returner-id");
-    const unitInput = document.getElementById("instrument-unit");
+    const submitButton = form.querySelector("button[type=submit]");
 
-    const borrowerId = valueOf("returner-id").toLowerCase();
-
-    const request = loadRequests()
-      .filter(item =>
-        item.status === "approved" &&
-        item.instrument_code === unit.instrument_code
-      )
-      .pop();
-
-    if (!request) {
-      setFieldError(unitInput, `Data peminjaman yang disetujui untuk ${unit.instrument_code} tidak ditemukan`);
-      focusField(unitInput);
-      return;
-    }
-
-    if (String(request.borrower_id).toLowerCase() !== borrowerId) {
-      setFieldError(idInput, "NIM / NIP tidak sesuai dengan data peminjaman unit ini");
-      focusField(idInput);
-      return;
-    }
-
-    const alreadySent = loadReturns().some(item =>
-      item.instrument_code === unit.instrument_code &&
-      item.status === "pending"
-    );
-
-    if (alreadySent) {
-      setFieldError(unitInput, "Pengembalian unit ini sudah diajukan dan menunggu verifikasi pengelola");
-      focusField(unitInput);
-      return;
-    }
+    submitButton.disabled = true;
 
     try {
-      addReturn({
-        request_id: request.request_id,
+      await submitReturnRequest({
         borrower_name: valueOf("returner-name"),
         borrower_id: valueOf("returner-id"),
         borrower_email: valueOf("returner-email"),
@@ -562,13 +590,10 @@ async function initReturningForm() {
       });
 
     } catch (error) {
-      console.error("Gagal menyimpan pengembalian:", error);
+      handleReturnError(toApiError(error));
 
-      showNotice({
-        tone: "error",
-        title: "Pengembalian belum tersimpan",
-        message: "Terjadi kendala saat menyimpan formulir. Silakan coba lagi."
-      });
+    } finally {
+      submitButton.disabled = false;
     }
   });
 }

@@ -34,6 +34,10 @@ function awsIcon() {
   });
 }
 
+function observationIsDummy() {
+  return typeof OBSERVATION_IS_DUMMY === "undefined" || OBSERVATION_IS_DUMMY;
+}
+
 function observationRows(obs) {
   return [
     ["Temperatur", `${formatNumber(obs.temperature)} °C`],
@@ -47,7 +51,7 @@ function observationRows(obs) {
 function popupHTML(station) {
   const instrument = station.instrument;
 
-  const rows = observationRows(station.observation).map(([label, value]) => `
+  const rows = (station.observation ? observationRows(station.observation) : []).map(([label, value]) => `
     <div class="aws-obs-row">
       <dt>${esc(label)}</dt>
       <dd>${esc(value)}</dd>
@@ -64,12 +68,13 @@ function popupHTML(station) {
       <h3 class="aws-popup-title">${esc(station.station_name)}</h3>
       <p class="aws-popup-sub">${esc(sub)}</p>
 
-      <dl class="aws-obs">${rows}</dl>
-
-      <p class="aws-popup-time">
-        Pengamatan ${esc(formatDateTimeID(station.observed_at))}<br>
-        Data contoh (dummy)
-      </p>
+      ${station.observation
+        ? `<dl class="aws-obs">${rows}</dl>
+           <p class="aws-popup-time">
+             Pengamatan ${esc(formatDateTimeID(station.observed_at))}
+             ${observationIsDummy() ? "<br>Data contoh (dummy)" : ""}
+           </p>`
+        : '<p class="aws-popup-time">Belum ada data pengamatan untuk AWS ini.</p>'}
     </div>
   `;
 }
