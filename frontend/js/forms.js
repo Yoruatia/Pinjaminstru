@@ -14,6 +14,188 @@ function valueOf(id) {
   return document.getElementById(id).value.trim();
 }
 
+
+/* ---------- Validasi dan pesan kesalahan ---------- */
+
+function fieldOf(control) {
+  return control.closest(".form-field");
+}
+
+function errorBox(control) {
+  const field = fieldOf(control);
+  let box = field.querySelector(".field-error");
+
+  if (!box) {
+    box = document.createElement("p");
+    box.className = "field-error";
+    box.setAttribute("role", "alert");
+    box.hidden = true;
+    field.appendChild(box);
+  }
+
+  return box;
+}
+
+function setFieldError(control, message) {
+  const box = errorBox(control);
+  const target = control.classList.contains("dd-native")
+    ? control.nextElementSibling.querySelector(".dd-btn")
+    : control;
+
+  box.textContent = message || "";
+  box.hidden = !message;
+  box.dataset.kind = "";
+  target.classList.toggle("is-invalid", Boolean(message));
+
+  if (message) {
+    control.setAttribute("aria-invalid", "true");
+  } else {
+    control.removeAttribute("aria-invalid");
+  }
+}
+
+function focusField(control) {
+  if (control.classList.contains("dd-native")) {
+    control.nextElementSibling.querySelector(".dd-btn").focus();
+  } else {
+    control.focus();
+  }
+}
+
+// Kolom angka saja: karakter selain angka dibuang dan muncul peringatan kecil.
+function digitsOnly(input) {
+  input.setAttribute("inputmode", "numeric");
+  input.setAttribute("autocomplete", "off");
+
+  input.addEventListener("input", () => {
+    const cleaned = input.value.replace(/\D+/g, "");
+
+    if (cleaned !== input.value) {
+      input.value = cleaned;
+      setFieldError(input, "Hanya masukkan angka");
+      errorBox(input).dataset.kind = "digits";
+      clearTimeout(input._digitTimer);
+      input._digitTimer = setTimeout(() => {
+        if (errorBox(input).dataset.kind === "digits") setFieldError(input, "");
+      }, 3000);
+    } else if (errorBox(input).dataset.kind !== "digits" && input.value) {
+      setFieldError(input, "");
+    }
+  });
+}
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+// Mengembalikan pesan kesalahan untuk satu kolom, atau "" jika sudah benar.
+function checkRule(rule) {
+  const control = document.getElementById(rule.id);
+  const value = control.value.trim();
+
+  if (!value) return rule.optional ? "" : rule.empty;
+
+  if (rule.type === "digits" && /\D/.test(value)) return "Hanya masukkan angka";
+
+  if (rule.type === "email" && !EMAIL_PATTERN.test(value)) {
+    return "Format email tidak valid, contoh: nama@email.com";
+  }
+
+  if (rule.type === "phone" && (value.length < 8 || value.length > 15)) {
+    return "Nomor telepon harus 8 sampai 15 angka";
+  }
+
+  return rule.extra ? rule.extra(value) : "";
+}
+
+function bindRules(rules) {
+  rules.forEach(rule => {
+    const control = document.getElementById(rule.id);
+
+    if (rule.type === "digits" || rule.type === "phone") digitsOnly(control);
+
+    const eventName = control.tagName === "SELECT" || control.type === "date"
+      ? "change"
+      : "blur";
+
+    control.addEventListener(eventName, () => {
+      if (rule.dependsOn) return;
+      setFieldError(control, checkRule(rule));
+    });
+
+    if (eventName === "blur") {
+      control.addEventListener("input", () => {
+        if (control.getAttribute("aria-invalid") && control.value.trim() &&
+            errorBox(control).dataset.kind !== "digits") {
+          setFieldError(control, checkRule(rule));
+        }
+      });
+    }
+  });
+}
+
+function validateRules(rules) {
+  let firstBad = null;
+
+  rules.forEach(rule => {
+    const control = document.getElementById(rule.id);
+    const message = checkRule(rule);
+
+    setFieldError(control, message);
+
+    if (message && !firstBad) firstBad = control;
+  });
+
+  if (firstBad) focusField(firstBad);
+
+  return !firstBad;
+}
+
+const BORROW_RULES = [
+  { id: "borrower-name", empty: "Nama lengkap wajib diisi" },
+  { id: "borrower-id", type: "digits", empty: "NIM / NIP wajib diisi" },
+  { id: "borrower-email", type: "email", empty: "Email wajib diisi" },
+  { id: "borrower-phone", type: "phone", empty: "Nomor telepon wajib diisi" },
+  { id: "borrower-affiliation", empty: "Program studi / instansi wajib diisi" },
+  { id: "instrument-type", empty: "Pilih jenis instrumen" },
+  { id: "instrument-unit", empty: "Pilih unit yang akan dipinjam" },
+  {
+    id: "borrow-date",
+    empty: "Tanggal peminjaman wajib diisi",
+    extra: value => value < todayISO() ? "Tanggal peminjaman tidak boleh sebelum hari ini" : ""
+  },
+  {
+    id: "return-date",
+    empty: "Rencana pengembalian wajib diisi",
+    extra: value => {
+      const start = document.getElementById("borrow-date").value;
+      return start && value < start
+        ? "Tanggal pengembalian tidak boleh sebelum tanggal peminjaman"
+        : "";
+    }
+  },
+  { id: "purpose", empty: "Tujuan penggunaan wajib diisi" }
+];
+
+const RETURN_RULES = [
+  { id: "returner-name", empty: "Nama lengkap wajib diisi" },
+  { id: "returner-id", type: "digits", empty: "NIM / NIP wajib diisi" },
+  { id: "returner-email", type: "email", empty: "Email wajib diisi" },
+  { id: "returner-phone", type: "phone", optional: true },
+  { id: "instrument-type", empty: "Pilih jenis instrumen yang dikembalikan" },
+  { id: "instrument-unit", empty: "Pilih unit yang dikembalikan" },
+  {
+    id: "actual-return-date",
+    empty: "Tanggal pengembalian wajib diisi",
+    extra: value => value > todayISO() ? "Tanggal pengembalian tidak boleh melewati hari ini" : ""
+  },
+  { id: "condition", empty: "Pilih kondisi instrumen" }
+];
+
+function clearFormErrors(form) {
+  form.querySelectorAll(".field-error").forEach(box => { box.hidden = true; box.textContent = ""; });
+  form.querySelectorAll(".is-invalid").forEach(el => el.classList.remove("is-invalid"));
+  form.querySelectorAll("[aria-invalid]").forEach(el => el.removeAttribute("aria-invalid"));
+}
+
 /* ---------- Pilihan instrumen: jenis (generik) lalu unit ---------- */
 
 function previewHTML(item) {
@@ -178,6 +360,9 @@ async function initBorrowingForm() {
   const borrowDate = document.getElementById("borrow-date");
   const returnDate = document.getElementById("return-date");
 
+  form.noValidate = true;
+  bindRules(BORROW_RULES);
+
   borrowDate.min = todayISO();
   returnDate.min = todayISO();
 
@@ -187,26 +372,26 @@ async function initBorrowingForm() {
     if (returnDate.value && returnDate.value < borrowDate.value) {
       returnDate.value = borrowDate.value;
     }
+
+    if (returnDate.getAttribute("aria-invalid")) {
+      setFieldError(returnDate, checkRule(BORROW_RULES.find(r => r.id === "return-date")));
+    }
   });
 
   form.addEventListener("reset", () => {
     // Menunggu reset bawaan form selesai sebelum mengosongkan pilihan.
+    clearFormErrors(form);
+    borrowDate.min = todayISO();
+    returnDate.min = todayISO();
     setTimeout(() => picker.reset(), 0);
   });
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
 
-    const unit = picker.selected();
+    if (!validateRules(BORROW_RULES)) return;
 
-    if (!unit) {
-      showNotice({
-        tone: "error",
-        title: "Instrumen belum dipilih",
-        message: "Pilih jenis instrumen dan unit yang akan dipinjam."
-      });
-      return;
-    }
+    const unit = picker.selected();
 
     try {
       // Pastikan unit masih tersedia saat formulir dikirim.
@@ -273,31 +458,25 @@ async function initReturningForm() {
 
   const dateInput = document.getElementById("actual-return-date");
 
-  dateInput.value = todayISO();
+  // Kolom tanggal dibiarkan kosong saat dibuka dan setelah reset,
+  // sama seperti formulir peminjaman.
+  form.noValidate = true;
+  bindRules(RETURN_RULES);
   dateInput.max = todayISO();
 
   form.addEventListener("reset", () => {
-    setTimeout(() => {
-      picker.reset();
-      dateInput.value = todayISO();
-    }, 0);
+    clearFormErrors(form);
+    setTimeout(() => picker.reset(), 0);
   });
 
   form.addEventListener("submit", event => {
     event.preventDefault();
 
+    if (!validateRules(RETURN_RULES)) return;
+
     const unit = picker.selected();
-
-    const fail = message => showNotice({
-      tone: "error",
-      title: "Pengembalian belum bisa diajukan",
-      message
-    });
-
-    if (!unit) {
-      fail("Pilih jenis instrumen dan unit yang akan dikembalikan.");
-      return;
-    }
+    const idInput = document.getElementById("returner-id");
+    const unitInput = document.getElementById("instrument-unit");
 
     const borrowerId = valueOf("returner-id").toLowerCase();
 
@@ -309,12 +488,14 @@ async function initReturningForm() {
       .pop();
 
     if (!request) {
-      fail(`Data peminjaman yang disetujui untuk ${unit.instrument_code} tidak ditemukan.`);
+      setFieldError(unitInput, `Data peminjaman yang disetujui untuk ${unit.instrument_code} tidak ditemukan`);
+      focusField(unitInput);
       return;
     }
 
     if (String(request.borrower_id).toLowerCase() !== borrowerId) {
-      fail("NIM / NIP tidak sesuai dengan data peminjaman unit ini.");
+      setFieldError(idInput, "NIM / NIP tidak sesuai dengan data peminjaman unit ini");
+      focusField(idInput);
       return;
     }
 
@@ -324,7 +505,8 @@ async function initReturningForm() {
     );
 
     if (alreadySent) {
-      fail("Pengembalian unit ini sudah diajukan dan menunggu verifikasi pengelola.");
+      setFieldError(unitInput, "Pengembalian unit ini sudah diajukan dan menunggu verifikasi pengelola");
+      focusField(unitInput);
       return;
     }
 
