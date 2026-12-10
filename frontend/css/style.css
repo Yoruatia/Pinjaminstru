@@ -250,7 +250,7 @@ input:focus, select:focus, textarea:focus {
   letter-spacing: -0.03em;
   color: var(--isobar-dark);
 }
-.instrument-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.instrument-thumb img { width: 100%; height: 100%; object-fit: contain; }
 .instrument-body { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .instrument-body h3 { margin: 0; }
 .instrument-meta { margin: 0; font-size: 0.88rem; color: var(--ink-soft); }
@@ -406,7 +406,7 @@ input:focus, select:focus, textarea:focus {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .instrument-code-placeholder {
@@ -473,7 +473,7 @@ select:disabled { background: #eef3f9; color: #7b8a99; cursor: not-allowed; }
 .pick-hint { margin: 0 0 14px; padding: 10px 14px; border-radius: var(--radius); background: var(--busy-bg); color: var(--busy-fg); font-size: .92rem; max-width: none; }
 .pick-preview { display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
 .pick-thumb { aspect-ratio: 1; border-radius: 6px; overflow: hidden; background: var(--sky); display: flex; align-items: center; justify-content: center; }
-.pick-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.pick-thumb img { width: 100%; height: 100%; object-fit: contain; }
 .pick-thumb .instrument-code-placeholder { font-size: 1.5rem; }
 .pick-info { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
 .pick-info strong { font-family: var(--font-display); font-size: 1.1rem; font-weight: 500; }
@@ -502,7 +502,7 @@ body.dlg-open { overflow: hidden; }
 /* Detail instrumen */
 .idet-head { display: grid; grid-template-columns: 170px 1fr; gap: 22px; align-items: center; padding-right: 24px; }
 .idet-thumb { aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--sky); display: flex; align-items: center; justify-content: center; }
-.idet-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.idet-thumb img { width: 100%; height: 100%; object-fit: contain; }
 .idet-main { min-width: 0; }
 .idet-cat { margin: 0 0 4px; font-size: .82rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--isobar-dark); }
 .idet-main .dlg-title { margin: 0 0 2px; }

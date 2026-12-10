@@ -28,7 +28,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "AWS (Automatic Weather Station) yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
     "notes": null,
-    "image_url": "assets/images/aws.png",
+    "image_url": "assets/images/aws-davis-vantage-pro.webp",
     "station_code": null
   },
   {
@@ -48,7 +48,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "AWS (Automatic Weather Station) yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
     "notes": null,
-    "image_url": "assets/images/aws.png",
+    "image_url": "assets/images/aws-davis-vantage-pro.webp",
     "station_code": null
   },
   {
@@ -68,7 +68,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "AWS (Automatic Weather Station) yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
     "notes": "pembacaan arah angin salah, sensor lain ok",
-    "image_url": "assets/images/aws.png",
+    "image_url": "assets/images/aws-davis-vantage-pro.webp",
     "station_code": null
   },
   {
@@ -88,7 +88,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "AWS (Automatic Weather Station) yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
     "notes": null,
-    "image_url": "assets/images/aws.png",
+    "image_url": "assets/images/aws-davis-vantage-pro.webp",
     "station_code": "AWS-001"
   },
   {
@@ -108,7 +108,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "AWS (Automatic Weather Station) yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
     "notes": "p3mi",
-    "image_url": "assets/images/aws.png",
+    "image_url": "assets/images/aws-davis-vantage-pro2.webp",
     "station_code": "AWS-002"
   },
   {
@@ -128,7 +128,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "AWS (Automatic Weather Station) yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
     "notes": "FTSL",
-    "image_url": "assets/images/aws.png",
+    "image_url": "assets/images/aws-davis-vantage-pro.webp",
     "station_code": "AWS-003"
   },
   {
@@ -148,7 +148,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "AWS (Automatic Weather Station) yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
     "notes": null,
-    "image_url": "assets/images/aws.png",
+    "image_url": "assets/images/aws-davis-vantage-vue.webp",
     "station_code": "AWS-004"
   },
   {
@@ -168,7 +168,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "AWS (Automatic Weather Station) yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
     "notes": "pak zadrach; windcup longgar",
-    "image_url": "assets/images/aws.png",
+    "image_url": "assets/images/aws-davis-vantage-vue.webp",
     "station_code": null
   },
   {
@@ -188,7 +188,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "AWS (Automatic Weather Station) yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
     "notes": "baru; windcup longgar",
-    "image_url": "assets/images/aws.png",
+    "image_url": "assets/images/aws-davis-vantage-vue.webp",
     "station_code": null
   },
   {
@@ -208,7 +208,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "AWS (Automatic Weather Station) yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
     "notes": null,
-    "image_url": "assets/images/aws.png",
+    "image_url": "assets/images/aws-davis-vantage-agromet.webp",
     "station_code": null
   },
   {
@@ -228,7 +228,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": false,
     "description": "Mendeteksi aktivitas petir.",
     "notes": null,
-    "image_url": null,
+    "image_url": "assets/images/lightning-detector-boltex.webp",
     "station_code": null
   },
   {
@@ -248,7 +248,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": false,
     "description": "Mengukur profil angin vertikal dengan gelombang suara.",
     "notes": null,
-    "image_url": null,
+    "image_url": "assets/images/sodar-ramtech.webp",
     "station_code": null
   },
   {
@@ -268,7 +268,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur kecepatan angin atau aliran udara.",
     "notes": null,
-    "image_url": "assets/images/anemometer.png",
+    "image_url": "assets/images/anemometer-rmyoung-81000.webp",
     "station_code": null
   },
   {
@@ -288,7 +288,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu, termasuk tanpa menyentuh benda (inframerah).",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermometer-fluke-561.webp",
     "station_code": null
   },
   {
@@ -308,7 +308,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu, termasuk tanpa menyentuh benda (inframerah).",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermometer-fluke-561.webp",
     "station_code": null
   },
   {
@@ -328,7 +328,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur kadar CO2 dan O2 di udara.",
     "notes": null,
-    "image_url": null,
+    "image_url": "assets/images/co2-o2-meter.webp",
     "station_code": null
   },
   {
@@ -348,7 +348,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Merekam data lingkungan secara berkala, seperti suhu, kelembapan, tekanan, atau CO2.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/data-logger-extech-sd800.webp",
     "station_code": null
   },
   {
@@ -368,7 +368,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Merekam data lingkungan secara berkala, seperti suhu, kelembapan, tekanan, atau CO2.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/data-logger-extech-sd800.webp",
     "station_code": null
   },
   {
@@ -388,7 +388,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Merekam data lingkungan secara berkala, seperti suhu, kelembapan, tekanan, atau CO2.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/data-logger-extech-sd800.webp",
     "station_code": null
   },
   {
@@ -408,7 +408,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur intensitas cahaya (lux).",
     "notes": null,
-    "image_url": null,
+    "image_url": "assets/images/lux-meter-lx1010b.webp",
     "station_code": null
   },
   {
@@ -428,7 +428,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Merekam data lingkungan secara berkala, seperti suhu, kelembapan, tekanan, atau CO2.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/data-logger-lutron-mhb382sd.webp",
     "station_code": null
   },
   {
@@ -448,7 +448,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Merekam data lingkungan secara berkala, seperti suhu, kelembapan, tekanan, atau CO2.",
     "notes": "layar rusak",
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/data-logger-lutron-mhb382sd.webp",
     "station_code": null
   },
   {
@@ -468,7 +468,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Merekam data lingkungan secara berkala, seperti suhu, kelembapan, tekanan, atau CO2.",
     "notes": "dari llhd jkt",
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/data-logger-lutron-mhb382sd.webp",
     "station_code": null
   },
   {
@@ -488,7 +488,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur kadar karbon monoksida (CO) di udara.",
     "notes": null,
-    "image_url": null,
+    "image_url": "assets/images/co-meter-extech-co10.webp",
     "station_code": null
   },
   {
@@ -508,7 +508,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur kadar karbon monoksida (CO) di udara.",
     "notes": null,
-    "image_url": null,
+    "image_url": "assets/images/co-meter-extech-co10.webp",
     "station_code": null
   },
   {
@@ -528,7 +528,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur kadar karbon monoksida (CO) di udara.",
     "notes": null,
-    "image_url": null,
+    "image_url": "assets/images/co-meter-extech-co10.webp",
     "station_code": null
   },
   {
@@ -548,7 +548,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": false,
     "description": "Mengukur besaran listrik.",
     "notes": null,
-    "image_url": null,
+    "image_url": "assets/images/multimeter-heles-sp38d.webp",
     "station_code": null
   },
   {
@@ -568,7 +568,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur daya radiasi matahari.",
     "notes": null,
-    "image_url": "assets/images/pyranometer.png",
+    "image_url": "assets/images/solar-power-meter-lutron-spm11165d.webp",
     "station_code": null
   },
   {
@@ -588,7 +588,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Menentukan posisi dan navigasi di lapangan.",
     "notes": null,
-    "image_url": null,
+    "image_url": "assets/images/gps-garmin-76csx.webp",
     "station_code": null
   },
   {
@@ -608,7 +608,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Menentukan posisi dan navigasi di lapangan.",
     "notes": null,
-    "image_url": null,
+    "image_url": "assets/images/gps-garmin-78s.webp",
     "station_code": null
   },
   {
@@ -628,7 +628,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": false,
     "description": "Mengukur jarak dengan laser.",
     "notes": null,
-    "image_url": null,
+    "image_url": "assets/images/laser-distance-meter-bosch.webp",
     "station_code": null
   },
   {
@@ -648,7 +648,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": false,
     "description": "Mengukur sudut horizontal dan vertikal.",
     "notes": null,
-    "image_url": null,
+    "image_url": "assets/images/theodolite.webp",
     "station_code": null
   },
   {
@@ -668,7 +668,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": false,
     "description": "Memantau kualitas udara.",
     "notes": null,
-    "image_url": null,
+    "image_url": "assets/images/air-quality-blatn-brv.webp",
     "station_code": null
   },
   {
@@ -688,7 +688,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": false,
     "description": "Memantau kualitas udara.",
     "notes": null,
-    "image_url": null,
+    "image_url": "assets/images/air-quality-blatn-brv.webp",
     "station_code": null
   },
   {
@@ -708,7 +708,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Memantau kualitas udara.",
     "notes": null,
-    "image_url": null,
+    "image_url": "assets/images/air-quality-lutron-pm1064sd.webp",
     "station_code": null
   },
   {
@@ -728,7 +728,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Memantau kualitas udara.",
     "notes": null,
-    "image_url": null,
+    "image_url": "assets/images/air-quality-lutron-pm1064sd.webp",
     "station_code": null
   },
   {
@@ -748,7 +748,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mendeteksi gas ozon (O3).",
     "notes": null,
-    "image_url": null,
+    "image_url": "assets/images/ozone-bosean-bh90a.webp",
     "station_code": null
   },
   {
@@ -768,7 +768,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mendeteksi gas ozon (O3).",
     "notes": null,
-    "image_url": null,
+    "image_url": "assets/images/ozone-bosean-bh90a.webp",
     "station_code": null
   },
   {
@@ -788,7 +788,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur konsentrasi partikulat PM2.5.",
     "notes": null,
-    "image_url": null,
+    "image_url": "assets/images/pm25-sndway-sw625b.webp",
     "station_code": null
   },
   {
@@ -808,7 +808,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur konsentrasi partikulat PM2.5.",
     "notes": null,
-    "image_url": null,
+    "image_url": "assets/images/pm25-sndway-sw625b.webp",
     "station_code": null
   },
   {
@@ -828,7 +828,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur konsentrasi partikulat PM2.5.",
     "notes": null,
-    "image_url": null,
+    "image_url": "assets/images/pm25-sndway-sw625b.webp",
     "station_code": null
   },
   {
@@ -848,7 +848,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur konsentrasi partikulat PM2.5.",
     "notes": null,
-    "image_url": null,
+    "image_url": "assets/images/pm25-sndway-sw625b.webp",
     "station_code": null
   },
   {
@@ -868,7 +868,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur konsentrasi partikulat PM2.5.",
     "notes": null,
-    "image_url": null,
+    "image_url": "assets/images/pm25-sndway-sw625b.webp",
     "station_code": null
   },
   {
@@ -888,7 +888,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur konsentrasi partikulat PM2.5.",
     "notes": null,
-    "image_url": null,
+    "image_url": "assets/images/pm25-sndway-sw625b.webp",
     "station_code": null
   },
   {
@@ -908,7 +908,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur konsentrasi partikulat PM2.5.",
     "notes": null,
-    "image_url": null,
+    "image_url": "assets/images/pm25-sndway-sw625b.webp",
     "station_code": null
   },
   {
@@ -928,7 +928,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur kecepatan arus air.",
     "notes": null,
-    "image_url": null,
+    "image_url": "assets/images/current-meter-jdc-fl03.webp",
     "station_code": null
   },
   {
@@ -948,7 +948,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": false,
     "description": "Mengukur curah hujan.",
     "notes": null,
-    "image_url": "assets/images/rain_gauge_funnel.png",
+    "image_url": "assets/images/rain-gauge-corong.webp",
     "station_code": null
   },
   {
@@ -968,7 +968,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur kecepatan angin atau aliran udara.",
     "notes": null,
-    "image_url": "assets/images/anemometer.png",
+    "image_url": "assets/images/anemometer-benetech-gm8902.webp",
     "station_code": null
   },
   {
@@ -988,7 +988,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur curah hujan.",
     "notes": null,
-    "image_url": "assets/images/rain_gauge.png",
+    "image_url": "assets/images/rain-gauge-hobo-rg3.webp",
     "station_code": null
   },
   {
@@ -1008,7 +1008,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Pesawat tanpa awak untuk pengamatan dan dokumentasi udara.",
     "notes": "Baterai Bocor",
-    "image_url": null,
+    "image_url": "assets/images/drone-parrot-ardrone2.webp",
     "station_code": null
   },
   {
@@ -1028,7 +1028,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": false,
     "description": "Pesawat tanpa awak untuk pengamatan dan dokumentasi udara.",
     "notes": "Rusak, Jatuh",
-    "image_url": null,
+    "image_url": "assets/images/drone-dji-phantom4pro.webp",
     "station_code": null
   },
   {
@@ -1048,7 +1048,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu dan kelembapan udara.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermo-hygrometer-unit-ut333.webp",
     "station_code": null
   },
   {
@@ -1068,7 +1068,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu dan kelembapan udara.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermo-hygrometer-unit-ut333.webp",
     "station_code": null
   },
   {
@@ -1088,7 +1088,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu dan kelembapan udara.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermo-hygrometer-unit-ut333.webp",
     "station_code": null
   },
   {
@@ -1108,7 +1108,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu dan kelembapan udara.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermo-hygrometer-unit-ut333.webp",
     "station_code": null
   },
   {
@@ -1128,7 +1128,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu dan kelembapan udara.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermo-hygrometer-unit-ut333.webp",
     "station_code": null
   },
   {
@@ -1148,7 +1148,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu dan kelembapan udara.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermo-hygrometer-unit-ut333.webp",
     "station_code": null
   },
   {
@@ -1168,7 +1168,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu dan kelembapan udara.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermo-hygrometer-unit-ut333.webp",
     "station_code": null
   },
   {
@@ -1188,7 +1188,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu dan kelembapan udara.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermo-hygrometer-unit-ut333.webp",
     "station_code": null
   },
   {
@@ -1208,7 +1208,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu dan kelembapan udara.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermo-hygrometer-unit-ut333.webp",
     "station_code": null
   },
   {
@@ -1228,7 +1228,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu dan kelembapan udara.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermo-hygrometer-unit-ut333.webp",
     "station_code": null
   },
   {
@@ -1248,7 +1248,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu dan kelembapan udara.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermo-hygrometer-unit-ut333.webp",
     "station_code": null
   },
   {
@@ -1268,7 +1268,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu dan kelembapan udara.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermo-hygrometer-unit-ut333.webp",
     "station_code": null
   },
   {
@@ -1288,7 +1288,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu dan kelembapan udara.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermo-hygrometer-unit-ut333.webp",
     "station_code": null
   },
   {
@@ -1308,7 +1308,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu dan kelembapan udara.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermo-hygrometer-unit-ut333.webp",
     "station_code": null
   },
   {
@@ -1328,7 +1328,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu dan kelembapan udara.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermo-hygrometer-unit-ut333.webp",
     "station_code": null
   },
   {
@@ -1348,7 +1348,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu dan kelembapan udara.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermo-hygrometer-unit-ut333.webp",
     "station_code": null
   },
   {
@@ -1368,7 +1368,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu dan kelembapan udara.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermo-hygrometer-unit-ut333.webp",
     "station_code": null
   },
   {
@@ -1388,7 +1388,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu dan kelembapan udara.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermo-hygrometer-unit-ut333.webp",
     "station_code": null
   },
   {
@@ -1408,7 +1408,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu dan kelembapan udara.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermo-hygrometer-unit-ut333.webp",
     "station_code": null
   },
   {
@@ -1428,7 +1428,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu dan kelembapan udara.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermo-hygrometer-unit-ut333.webp",
     "station_code": null
   },
   {
@@ -1448,7 +1448,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu dan kelembapan udara.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermo-hygrometer-unit-ut333.webp",
     "station_code": null
   },
   {
@@ -1468,7 +1468,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu dan kelembapan udara.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermo-hygrometer-unit-ut333.webp",
     "station_code": null
   },
   {
@@ -1488,7 +1488,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu dan kelembapan udara.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermo-hygrometer-unit-ut333.webp",
     "station_code": null
   },
   {
@@ -1508,7 +1508,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu dan kelembapan udara.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermo-hygrometer-unit-ut333.webp",
     "station_code": null
   },
   {
@@ -1528,7 +1528,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu dan kelembapan udara.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermo-hygrometer-unit-ut333.webp",
     "station_code": null
   },
   {
@@ -1548,7 +1548,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu dan kelembapan udara.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermo-hygrometer-unit-ut333.webp",
     "station_code": null
   },
   {
@@ -1568,7 +1568,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu dan kelembapan udara.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermo-hygrometer-unit-ut333.webp",
     "station_code": null
   },
   {
@@ -1588,7 +1588,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": true,
     "description": "Mengukur suhu dan kelembapan udara.",
     "notes": null,
-    "image_url": "assets/images/thermometer_digital.png",
+    "image_url": "assets/images/thermo-hygrometer-unit-ut333.webp",
     "station_code": null
   },
   {
@@ -1608,7 +1608,7 @@ const MOCK_INSTRUMENTS = [
     "has_manual": null,
     "description": "AWS (Automatic Weather Station) yang mencatat suhu, kelembapan, kecepatan dan arah angin, serta curah hujan.",
     "notes": null,
-    "image_url": "assets/images/aws.png",
+    "image_url": "assets/images/aws-netatmo-urban.webp",
     "station_code": null
   }
 ];

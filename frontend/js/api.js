@@ -48,7 +48,7 @@ function toApiError(error) {
 
 /* Ubah nilai ini setiap data contoh berubah, supaya data lama
    yang tersimpan di browser (localStorage) dibuang otomatis. */
-const DATA_VERSION = "2026-12-10-inventaris-v1";
+const DATA_VERSION = "2026-12-10-foto-v1";
 
 const STORAGE_KEY = "pinjaminstru_instruments";
 const REQUEST_STORAGE_KEY = "pinjaminstru_borrow_requests";
