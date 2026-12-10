@@ -5,16 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pengembalian Instrumen - PinjamInstru</title>
   <meta name="description" content="Formulir pengembalian instrumen meteorologi laboratorium.">
-  <link rel="stylesheet" href="css/pinjambalik.css">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+
   <header class="navbar">
     <div class="container">
-      <a class="brand" href="index.html"><svg class="brand-logo" viewBox="0 0 32 44" width="26" height="36" aria-hidden="true">
-        <circle cx="16" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="4.5"/>
-        <circle cx="16" cy="31" r="10" fill="none" stroke="#1d63d6" stroke-width="4.5"/>
-        <circle cx="16" cy="21.5" r="2.6" fill="#f5b82e"/>
-      </svg><span>PinjamInstru</span></a>
+      <a class="brand" href="index.html">
+        <svg class="brand-logo" viewBox="0 0 32 44" width="26" height="36" aria-hidden="true">
+          <circle cx="16" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="4.5"/>
+          <circle cx="16" cy="31" r="10" fill="none" stroke="#1d63d6" stroke-width="4.5"/>
+          <circle cx="16" cy="21.5" r="2.6" fill="#f5b82e"/>
+        </svg>
+        <span>PinjamInstru</span>
+      </a>
       <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
       <ul class="nav-links" id="nav-links">
         <li><a href="index.html">Beranda</a></li>
@@ -25,50 +29,101 @@
       </ul>
     </div>
   </header>
+
   <main>
     <section class="page-head">
       <div class="container">
         <p class="form-eyebrow">LAYANAN LABORATORIUM</p>
-        <h1>Formulir Pengembalian</h1>
+        <h1>Formulir pengembalian</h1>
         <p>Catat pengembalian instrumen dan kondisi alat setelah selesai digunakan.</p>
       </div>
     </section>
+
     <section class="section">
       <div class="container form-layout">
+
         <form class="form-card" id="return-form">
           <div class="form-section">
             <h2>Identitas peminjam</h2>
             <div class="form-grid">
               <div class="form-field"><label for="returner-name">Nama lengkap</label><input type="text" id="returner-name" name="name" placeholder="Nama sesuai data peminjaman" required></div>
-              <div class="form-field"><label for="returner-id">NIM / NIP</label><input type="text" id="returner-id" name="id" placeholder="Nomor identitas" required></div>
+              <div class="form-field"><label for="returner-id">NIM / NIP</label><input type="text" id="returner-id" name="id" placeholder="Nomor identitas saat meminjam" required></div>
               <div class="form-field"><label for="returner-email">Email</label><input type="email" id="returner-email" name="email" placeholder="nama@email.com" required></div>
               <div class="form-field"><label for="returner-phone">Nomor telepon</label><input type="text" id="returner-phone" name="phone" placeholder="08xxxxxxxxxx"></div>
             </div>
           </div>
+
           <div class="form-section">
             <h2>Detail instrumen</h2>
             <div class="form-grid">
-              <div class="form-field"><label for="return-instrument">Instrumen yang dikembalikan</label><select id="return-instrument" name="instrument" required><option value="" disabled selected>Pilih instrumen</option><option>Anemometer</option><option>Barometer</option><option>Hygrometer</option><option>Thermometer</option><option>Rain Gauge</option><option>Instrumen lainnya</option></select></div>
-              <div class="form-field"><label for="return-quantity">Jumlah alat</label><input type="number" id="return-quantity" name="quantity" min="1" value="1" required></div>
+              <div class="form-field">
+                <label for="instrument-type">Jenis instrumen</label>
+                <select id="instrument-type" name="type" required>
+                  <option value="" disabled selected>Memuat...</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="instrument-unit">Unit</label>
+                <select id="instrument-unit" name="unit" required disabled>
+                  <option value="" disabled selected>Pilih unit</option>
+                </select>
+              </div>
+              <div class="form-field full">
+                <p class="pick-hint" id="pick-hint" role="status" hidden></p>
+                <div class="pick-preview" id="instrument-preview" hidden></div>
+              </div>
               <div class="form-field"><label for="actual-return-date">Tanggal pengembalian</label><input type="date" id="actual-return-date" name="return-date" required></div>
-              <div class="form-field"><label for="condition">Kondisi instrumen</label><select id="condition" name="condition" required><option value="" disabled selected>Pilih kondisi</option><option>Baik</option><option>Baik, perlu dibersihkan</option><option>Rusak / tidak berfungsi</option></select></div>
+              <div class="form-field">
+                <label for="condition">Kondisi instrumen</label>
+                <select id="condition" name="condition" required>
+                  <option value="" disabled selected>Pilih kondisi</option>
+                  <option value="good">Baik</option>
+                  <option value="needs_cleaning">Baik, perlu dibersihkan</option>
+                  <option value="damaged">Rusak / tidak berfungsi</option>
+                </select>
+              </div>
               <div class="form-field full"><label for="return-notes">Catatan pengembalian</label><textarea id="return-notes" name="notes" rows="4" placeholder="Catatan kondisi alat, kelengkapan, atau kendala selama penggunaan..."></textarea></div>
             </div>
           </div>
-          <div class="form-actions"><button type="reset" class="btn btn-outline">Reset formulir</button><button type="submit" class="btn btn-primary">Konfirmasi pengembalian</button></div>
+
+          <div class="form-actions">
+            <button type="reset" class="btn btn-outline">Reset formulir</button>
+            <button type="submit" class="btn btn-primary">Konfirmasi pengembalian</button>
+          </div>
         </form>
+
         <aside class="form-aside">
-          <div class="form-info-card"><span class="info-icon">i</span><h2>Checklist pengembalian</h2><ul class="info-list"><li>Pastikan instrumen dan seluruh kelengkapannya dibawa.</li><li>Periksa kondisi alat sebelum diserahkan.</li><li>Sampaikan jika terdapat kerusakan atau kendala selama penggunaan.</li><li>Pengembalian akan diverifikasi oleh pengelola laboratorium.</li></ul></div>
-          <div class="form-info-card form-info-blue"><h3>Jam layanan</h3><p>Senin–Jumat<br><strong>08.00–16.00 WIB</strong></p><p>Laboratorium Meteorologi</p></div>
+          <div class="form-info-card">
+            <span class="info-icon">i</span>
+            <h2>Checklist pengembalian</h2>
+            <ul class="info-list">
+              <li>Hanya unit yang sedang dipinjam yang muncul di daftar.</li>
+              <li>Gunakan NIM / NIP yang sama dengan saat meminjam.</li>
+              <li>Periksa kondisi alat dan kelengkapannya sebelum diserahkan.</li>
+              <li>Sampaikan jika terdapat kerusakan atau kendala selama penggunaan.</li>
+            </ul>
+          </div>
+          <div class="form-info-card form-info-blue">
+            <h3>Jam layanan</h3>
+            <p>Senin&ndash;Jumat<br><strong>08.00&ndash;16.00 WIB</strong></p>
+            <p>Laboratorium Meteorologi</p>
+          </div>
         </aside>
+
       </div>
     </section>
   </main>
-  <footer class="footer"><div class="container"><p><strong>PinjamInstru</strong><br>Laboratorium Meteorologi</p><p>Kontak pengelola: <a href="mailto:lab@kelompok8.ac.id">lab @meteokelompok8.itb.ac.id</a><br>Jam layanan: Senin-Jumat, 08.00-16.00</p></div></footer>
-  <script>
-    const navToggle = document.querySelector('.nav-toggle'); const navLinks = document.querySelector('.nav-links');
-    navToggle.addEventListener('click', () => { const open = navLinks.classList.toggle('open'); navToggle.setAttribute('aria-expanded', open); });
-    document.getElementById('return-form').addEventListener('submit', event => { event.preventDefault(); alert('Formulir pengembalian berhasil diisi. Pengajuan ini masih berupa demo dan belum tersimpan ke server.'); });
-  </script>
+
+  <footer class="footer">
+    <div class="container">
+      <p><strong>PinjamInstru</strong><br>Laboratorium Meteorologi</p>
+      <p>Kontak pengelola: <a href="mailto:meteorologianalisis@gmail.com">meteorologianalisis@gmail.com</a><br>Jam layanan: Senin-Jumat, 08.00-16.00</p>
+    </div>
+  </footer>
+
+  <script src="js/mock-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/forms.js"></script>
 </body>
 </html>

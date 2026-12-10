@@ -1,3 +1,8 @@
+/* ==========================================================
+   JAVASCRIPT UTAMA PINJAMINSTRU (halaman publik)
+   Dimuat setelah js/mock-data.js dan js/api.js.
+   ========================================================== */
+
 /* ---------- Navbar ---------- */
 
 const navToggle = document.querySelector(".nav-toggle");
@@ -16,40 +21,149 @@ if (navToggle && navLinks) {
 function esc(text) {
   const d = document.createElement("div");
   d.textContent = text ?? "";
-  return d.innerHTML;
+  return d.innerHTML.replace(/"/g, "&quot;");
 }
 
 function codeTag(code) {
   return (code || "").split("-")[1] || "MET";
 }
 
-
-/* ---------- Gambar instrumen ---------- */
-
 function instrumentImage(item) {
-  if (item.image_url) {
-    return item.image_url;
+  return item.image_url || null;
+}
+
+/* Gambar instrumen, atau kode kategori jika belum ada ilustrasi. */
+function thumbHTML(item) {
+  const image = instrumentImage(item);
+
+  return image
+    ? `<img src="${esc(image)}" alt="Ilustrasi ${esc(item.generic_name)}" loading="lazy">`
+    : `<span class="instrument-code-placeholder">${esc(codeTag(item.instrument_code))}</span>`;
+}
+
+function formatDateTimeID(iso) {
+  const date = new Date(iso);
+
+  if (Number.isNaN(date.getTime())) return "-";
+
+  const text = date.toLocaleString("id-ID", {
+    timeZone: "Asia/Jakarta",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+  });
+
+  return `${text.replace(/\./g, ".")} WIB`;
+}
+
+
+/* ---------- Dialog (popup di tengah layar) ---------- */
+
+function openDialog(html, options = {}) {
+  const previous = document.activeElement;
+
+  const overlay = document.createElement("div");
+  overlay.className = "dlg-overlay";
+  overlay.innerHTML = `
+    <div class="dlg ${options.wide ? "dlg--wide" : ""}"
+         role="dialog" aria-modal="true" aria-labelledby="dlg-title"
+         tabindex="-1">
+      ${html}
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+  document.body.classList.add("dlg-open");
+
+  const dialog = overlay.querySelector(".dlg");
+
+  function close() {
+    document.removeEventListener("keydown", onKey);
+    overlay.remove();
+
+    if (!document.querySelector(".dlg-overlay")) {
+      document.body.classList.remove("dlg-open");
+    }
+
+    if (previous && typeof previous.focus === "function") {
+      previous.focus();
+    }
+
+    if (typeof options.onClose === "function") {
+      options.onClose();
+    }
   }
 
-  const code = (item.instrument_code || "").toUpperCase();
+  function onKey(event) {
+    if (event.key === "Escape") {
+      close();
+      return;
+    }
 
-  const imageMap = {
-    WND: "anemometer.png",
-    PRS: "barometer.png",
-    RNG: "rain_gauge.png",
-    TMP: "thermometer_digital.png",
-    HYG: "hygrometer.png",
-    RAD: "pyranometer.png",
-    AWS: "aws.png",
-    TST: "thermometer_test.png"
-  };
+    if (event.key !== "Tab") return;
 
-  const prefix = code.split("-")[1];
-  const filename = imageMap[prefix];
+    const focusable = [...dialog.querySelectorAll(
+      "a[href], button:not([disabled]), input, select, textarea"
+    )];
 
-  return filename
-    ? `assets/images/${filename}`
-    : null;
+    if (!focusable.length) return;
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay) close();
+  });
+
+  overlay.querySelectorAll("[data-dlg-close]").forEach(button => {
+    button.addEventListener("click", close);
+  });
+
+  document.addEventListener("keydown", onKey);
+
+  const target = dialog.querySelector("[data-dlg-focus]") || dialog;
+  target.focus();
+
+  return close;
+}
+
+const DIALOG_ICONS = {
+  success: `<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
+      <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor"
+        stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
+  error: `<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
+      <path d="M12 6v7M12 17.5v.5" fill="none" stroke="currentColor"
+        stroke-width="2.6" stroke-linecap="round"/>
+    </svg>`
+};
+
+/* Pesan konfirmasi di tengah layar, pengganti alert() bawaan browser. */
+function showNotice({ title, message, tone = "success", button = "OK", onClose }) {
+  return openDialog(`
+    <div class="dlg-body dlg-body--center">
+      <span class="dlg-icon dlg-icon--${tone}">${DIALOG_ICONS[tone] || DIALOG_ICONS.success}</span>
+      <h2 class="dlg-title" id="dlg-title">${esc(title)}</h2>
+      <p class="dlg-text">${esc(message)}</p>
+    </div>
+    <div class="dlg-actions dlg-actions--center">
+      <button type="button" class="btn btn-primary" data-dlg-close data-dlg-focus>
+        ${esc(button)}
+      </button>
+    </div>
+  `, { onClose });
 }
 
 
@@ -61,53 +175,40 @@ function cardHTML(item) {
   const borrowHref =
     `borrowing.html?code=${encodeURIComponent(item.instrument_code || "")}`;
 
-  const image = instrumentImage(item);
-
-  const thumb = image
-    ? `<img
-         src="${esc(image)}"
-         alt="Ilustrasi ${esc(item.instrument_name)}"
-         loading="lazy"
-       >`
-    : `<span class="instrument-code-placeholder">
-         ${esc(codeTag(item.instrument_code))}
-       </span>`;
+  const meta = [brandModel(item), item.category_name]
+    .filter(Boolean)
+    .join(" · ");
 
   return `
     <article class="instrument-card">
-      <div class="instrument-thumb"
-        aria-hidden="${image ? "false" : "true"}">
-        ${thumb}
+      <div class="instrument-thumb" aria-hidden="${instrumentImage(item) ? "false" : "true"}">
+        ${thumbHTML(item)}
       </div>
 
       <div class="instrument-body">
-        <span class="instrument-code">
-          ${esc(item.instrument_code)}
-        </span>
+        <span class="instrument-code">${esc(item.instrument_code)}</span>
 
-        <h3>${esc(item.instrument_name)}</h3>
+        <h3>${esc(item.generic_name)}</h3>
 
-        <p class="instrument-meta">
-          ${esc(item.brand)} ${esc(item.model)}
-          &middot; ${esc(item.category_name)}
-        </p>
+        <p class="instrument-meta">${esc(meta)}</p>
 
         <div class="instrument-foot">
           <span class="badge badge--${esc(item.status)}">
             ${esc(STATUS_LABEL[item.status] || item.status)}
           </span>
 
-          ${
-            canBorrow
-              ? `<a class="btn btn-dark btn-small" href="${borrowHref}">
-                   Pinjam
-                 </a>`
-              : `<span class="btn btn-dark btn-small"
-                       aria-disabled="true"
-                       style="opacity:0.5; pointer-events:none;">
-                   Pinjam
-                 </span>`
-          }
+          <div class="card-actions">
+            <button type="button" class="btn btn-outline btn-small"
+              data-detail="${esc(item.instrument_code)}">
+              Detail
+            </button>
+
+            ${
+              canBorrow
+                ? `<a class="btn btn-dark btn-small" href="${borrowHref}">Pinjam</a>`
+                : `<span class="btn btn-dark btn-small" aria-disabled="true">Pinjam</span>`
+            }
+          </div>
         </div>
       </div>
     </article>
@@ -115,13 +216,85 @@ function cardHTML(item) {
 }
 
 
+/* ---------- Detail instrumen (nama generik dan spesifik) ---------- */
+
+function detailRows(item) {
+  const manual = item.has_manual === true
+    ? "Ada"
+    : item.has_manual === false ? "Tidak ada" : null;
+
+  const place = [item.location_name, item.position]
+    .filter(Boolean)
+    .join(", ");
+
+  return [
+    ["Kode instrumen", item.instrument_code],
+    ["Nomor inventaris", item.inventory_no],
+    ["Merek", item.brand],
+    ["Model", item.model],
+    ["Tahun perolehan", item.acquisition_year],
+    ["Lokasi", place],
+    ["Kondisi", CONDITION_LABEL[item.condition] || item.condition],
+    ["Buku manual", manual],
+    ["Keterangan", item.notes]
+  ].filter(([, value]) => value !== null && value !== undefined && value !== "");
+}
+
+function openDetail(code) {
+  const item = catalogItems.find(entry => entry.instrument_code === code);
+
+  if (!item) return;
+
+  const canBorrow = item.status === "available";
+  const image = instrumentImage(item);
+
+  const rows = detailRows(item).map(([label, value]) => `
+    <div class="idet-row">
+      <dt>${esc(label)}</dt>
+      <dd>${esc(value)}</dd>
+    </div>
+  `).join("");
+
+  openDialog(`
+    <button type="button" class="dlg-x" data-dlg-close aria-label="Tutup">&times;</button>
+
+    <div class="idet-head">
+      <div class="idet-thumb">${thumbHTML(item)}</div>
+
+      <div class="idet-main">
+        <p class="idet-cat">${esc(item.category_name)}</p>
+        <h2 class="dlg-title" id="dlg-title">${esc(item.generic_name)}</h2>
+        <p class="idet-specific">${esc(item.instrument_name)}</p>
+        <p class="idet-desc">${esc(item.description)}</p>
+        <span class="badge badge--${esc(item.status)}">
+          ${esc(STATUS_LABEL[item.status] || item.status)}
+        </span>
+      </div>
+    </div>
+
+    <dl class="idet-list">${rows}</dl>
+
+    <div class="dlg-actions">
+      <button type="button" class="btn btn-outline" data-dlg-close>Tutup</button>
+      ${
+        canBorrow
+          ? `<a class="btn btn-primary" data-dlg-focus
+               href="borrowing.html?code=${encodeURIComponent(item.instrument_code)}">
+               Pinjam instrumen
+             </a>`
+          : `<span class="btn btn-primary" aria-disabled="true">Pinjam instrumen</span>`
+      }
+    </div>
+  `, { wide: true });
+}
+
+
 /* ---------- Halaman Beranda ---------- */
 
 async function initHome() {
   const heroStatus = document.getElementById("hero-status");
-  const featured = document.getElementById("featured-grid");
 
-  if (!heroStatus && !featured) return;
+  if (!heroStatus) return;
 
   try {
     const items = await getInstruments();
@@ -129,68 +302,22 @@ async function initHome() {
     const count = status =>
       items.filter(item => item.status === status).length;
 
-    if (heroStatus) {
-      heroStatus.innerHTML = `
+    heroStatus.innerHTML = ["available", "borrowed", "maintenance", "deployed"]
+      .map(status => `
         <li>
-          <span>Tersedia</span>
-          <strong>${count("available")}</strong>
+          <span>${esc(STATUS_LABEL[status])}</span>
+          <strong>${count(status)}</strong>
         </li>
-
-        <li>
-          <span>Dipinjam</span>
-          <strong>${count("borrowed")}</strong>
-        </li>
-
-        <li>
-          <span>Perawatan</span>
-          <strong>${count("maintenance")}</strong>
-        </li>
-
-        <li>
-          <span>Terpasang di stasiun</span>
-          <strong>${count("deployed")}</strong>
-        </li>
-      `;
-    }
-
-    const totalEl = document.getElementById("stat-total");
-    const availableEl = document.getElementById("stat-available");
-    const borrowedEl = document.getElementById("stat-borrowed");
-    const maintenanceEl = document.getElementById("stat-maintenance");
-
-    if (totalEl) totalEl.textContent = items.length;
-    if (availableEl) availableEl.textContent = count("available");
-    if (borrowedEl) borrowedEl.textContent = count("borrowed");
-    if (maintenanceEl) maintenanceEl.textContent = count("maintenance");
-
-    if (featured) {
-      const pick = items
-        .filter(item => item.status === "available")
-        .slice(0, 4);
-
-      featured.innerHTML = pick.length
-        ? pick.map(cardHTML).join("")
-        : `<p class="state-msg">Belum ada instrumen tersedia.</p>`;
-    }
+      `).join("");
 
   } catch (error) {
     console.error("Gagal memuat data beranda:", error);
 
-    if (heroStatus) {
-      heroStatus.innerHTML = `
-        <li class="status-empty">
-          Data belum dapat dimuat. Silakan coba lagi.
-        </li>
-      `;
-    }
-
-    if (featured) {
-      featured.innerHTML = `
-        <p class="state-msg">
-          Data instrumen belum bisa dimuat.
-        </p>
-      `;
-    }
+    heroStatus.innerHTML = `
+      <li class="status-empty">
+        Data belum dapat dimuat. Silakan coba lagi.
+      </li>
+    `;
   }
 }
 
@@ -243,13 +370,15 @@ function renderCatalog() {
   const status = statusEl.value;
 
   const shown = catalogItems.filter(item => {
-    const searchable = `
-      ${item.instrument_name}
-      ${item.instrument_code}
-      ${item.brand}
-      ${item.model}
-      ${item.category_name}
-    `.toLowerCase();
+    const searchable = [
+      item.generic_name,
+      item.instrument_name,
+      item.instrument_code,
+      item.inventory_no,
+      item.brand,
+      item.model,
+      item.category_name
+    ].join(" ").toLowerCase();
 
     return (
       (!keyword || searchable.includes(keyword)) &&
@@ -337,6 +466,12 @@ function initCatalog() {
       renderCatalog();
     });
 
+    grid.addEventListener("click", event => {
+      const button = event.target.closest("[data-detail]");
+
+      if (button) openDetail(button.dataset.detail);
+    });
+
     catalogInitialized = true;
   }
 
@@ -353,60 +488,6 @@ window.addEventListener("storage", event => {
   refreshCatalog();
 });
 
-
-/* ---------- Mini-map Beranda ---------- */
-
-function initHomeMap() {
-  const mapElement = document.getElementById("home-map");
-
-  if (!mapElement || typeof L === "undefined") return;
-
-  // Mencegah peta dibuat berulang kali.
-  if (mapElement._leaflet_id) return;
-
-  const map = L.map("home-map", {
-    scrollWheelZoom: false
-  }).setView([-6.8903, 107.6103], 16);
-
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-  }).addTo(map);
-
-  // Koordinat demo AWS. Ganti dengan koordinat aktual
-  // setelah lokasi setiap stasiun dikonfirmasi.
-  const stations = [
-    {
-      name: "AWS-001",
-      location: "Lapangan Sipil ITB",
-      lat: -6.8913,
-      lng: 107.6094
-    },
-    {
-      name: "AWS-002",
-      location: "Parkiran SBM ITB",
-      lat: -6.8888,
-      lng: 107.6108
-    },
-    {
-      name: "AWS-003",
-      location: "Kolam Intel ITB",
-      lat: -6.8903521,
-      lng: 107.6103678
-    }
-  ];
-
-  stations.forEach(station => {
-    L.marker([station.lat, station.lng])
-      .addTo(map)
-      .bindPopup(`
-        <strong>${station.name}</strong><br>
-        ${station.location}
-      `);
-  });
-
-  // Memastikan ukuran peta terbaca dengan benar.
-  setTimeout(() => map.invalidateSize(), 200);
-}
 
 /* ---------- Menjalankan halaman ---------- */
 

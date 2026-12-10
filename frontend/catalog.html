@@ -3,18 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Katalog Instrumen - Jamin - PinjamInstru </title>
+  <title>Katalog Instrumen - PinjamInstru</title>
+  <meta name="description" content="Katalog instrumen meteorologi laboratorium.">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
   <header class="navbar">
     <div class="container">
-      <a class="brand" href="index.html"><svg class="brand-logo" viewBox="0 0 32 44" width="26" height="36" aria-hidden="true">
+      <a class="brand" href="index.html">
+        <svg class="brand-logo" viewBox="0 0 32 44" width="26" height="36" aria-hidden="true">
           <circle cx="16" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="4.5"/>
           <circle cx="16" cy="31" r="10" fill="none" stroke="#1d63d6" stroke-width="4.5"/>
           <circle cx="16" cy="21.5" r="2.6" fill="#f5b82e"/>
-        </svg><span>PinjamInstru</span></a>
+        </svg>
+        <span>PinjamInstru</span>
+      </a>
       <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
       <ul class="nav-links" id="nav-links">
         <li><a href="index.html">Beranda</a></li>
@@ -30,7 +34,7 @@
     <div class="page-head">
       <div class="container">
         <h1>Katalog instrumen</h1>
-        <p>Setiap baris adalah satu unit alat dengan kode sendiri.</p>
+        <p>Setiap kartu adalah satu unit alat dengan kode sendiri. Klik Detail untuk melihat nama lengkap dan keterangannya.</p>
       </div>
     </div>
 
@@ -48,7 +52,7 @@
               <option value="available">Tersedia</option>
               <option value="borrowed">Dipinjam</option>
               <option value="maintenance">Perawatan</option>
-              <option value="deployed">Terpasang di stasiun</option>
+              <option value="deployed">Terpasang di lapangan</option>
             </select>
           </div>
         </div>
@@ -70,10 +74,11 @@
   <footer class="footer">
     <div class="container">
       <p><strong>PinjamInstru</strong><br>Laboratorium Meteorologi</p>
-      <p>Kontak pengelola: <a href="mailto:lab@example.ac.id">lab@example.ac.id</a><br>Jam layanan: Senin-Jumat, 08.00-16.00</p>
+      <p>Kontak pengelola: <a href="mailto:meteorologianalisis@gmail.com">meteorologianalisis@gmail.com</a><br>Jam layanan: Senin-Jumat, 08.00-16.00</p>
     </div>
   </footer>
 
+  <script src="js/mock-data.js"></script>
   <script src="js/api.js"></script>
   <script src="js/main.js"></script>
 </body>

@@ -6,7 +6,6 @@
   <title>Manajemen Peminjaman | PinjamInstru</title>
 
   <link rel="stylesheet" href="../css/style.css">
-  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 
   <style>
     * {
@@ -17,7 +16,6 @@
       margin: 0;
       background: #f5f8fc;
       color: #24364b;
-      font-family: 'Nunito Sans', sans-serif;
     }
 
     .admin-layout {
@@ -615,6 +613,7 @@
 </div>
 
 
+<script src="../js/mock-data.js"></script>
 <script src="../js/api.js"></script>
 
 <script>
@@ -622,7 +621,6 @@
    MANAJEMEN PEMINJAMAN PINJAMINSTRU
    ========================================================== */
 
-const REQUEST_STORAGE_KEY = "pinjaminstru_borrow_requests";
 
 let requests = [];
 let instruments = [];
@@ -676,29 +674,14 @@ function showMessage(message, type = "info") {
 /* ---------- Membaca data pengajuan ---------- */
 
 function getRequests() {
-  try {
-    const saved = localStorage.getItem(REQUEST_STORAGE_KEY);
-
-    if (!saved) return [];
-
-    const parsed = JSON.parse(saved);
-
-    return Array.isArray(parsed) ? parsed : [];
-
-  } catch (error) {
-    console.error("Gagal membaca pengajuan:", error);
-    return [];
-  }
+  return loadRequests();
 }
 
 
 /* ---------- Menyimpan data pengajuan ---------- */
 
 function saveRequests() {
-  localStorage.setItem(
-    REQUEST_STORAGE_KEY,
-    JSON.stringify(requests)
-  );
+  saveRequestList(requests);
 }
 
 
@@ -777,10 +760,10 @@ function renderTable() {
 
       <td>
         <div class="main-text">
-          ${escapeHTML(item.instrument_name)}
+          ${escapeHTML(item.generic_name || item.instrument_name)}
         </div>
         <div class="muted">
-          ${escapeHTML(item.instrument_code)}
+          ${escapeHTML(item.instrument_code)} · ${escapeHTML(item.instrument_name)}
         </div>
       </td>
 
@@ -852,8 +835,8 @@ function showDetail(requestId) {
     ["Nomor Telepon", item.borrower_phone],
     ["Program Studi / Instansi", item.borrower_affiliation],
     ["Kode Instrumen", item.instrument_code],
-    ["Nama Instrumen", item.instrument_name],
-    ["Jumlah Alat", item.quantity],
+    ["Jenis Instrumen", item.generic_name || item.instrument_name],
+    ["Nama Spesifik", item.instrument_name],
     ["Tanggal Peminjaman", formatDate(item.borrow_date)],
     ["Rencana Pengembalian", formatDate(item.return_date)],
     ["Tujuan Penggunaan", item.purpose],

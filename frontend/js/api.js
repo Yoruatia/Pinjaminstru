@@ -1,177 +1,69 @@
+/* ==========================================================
+   LAPISAN DATA PINJAMINSTRU
+   Semua halaman mengambil data lewat file ini. Saat backend siap,
+   cukup ubah USE_MOCK menjadi false dan isi fungsi fetch di bawah.
+   Data contoh ada di js/mock-data.js (harus dimuat sebelum file ini).
+   ========================================================== */
+
 const API_BASE = "http://localhost:3000/api";
 const USE_MOCK = true;
 
+/* Ubah nilai ini setiap data contoh berubah, supaya data lama
+   yang tersimpan di browser (localStorage) dibuang otomatis. */
+const DATA_VERSION = "2026-12-10-inventaris-v1";
+
 const STORAGE_KEY = "pinjaminstru_instruments";
+const REQUEST_STORAGE_KEY = "pinjaminstru_borrow_requests";
+const RETURN_KEY = "pinjaminstru_return_requests";
+const VERSION_KEY = "pinjaminstru_data_version";
 
-/* ---------- Pemetaan gambar instrumen ---------- */
+/* Kontak pengelola, dipakai di semua halaman */
+const MANAGER_EMAIL = "meteorologianalisis@gmail.com";
 
-const INSTRUMENT_IMAGES = {
-  "MET-WND-001": "assets/images/anemometer.png",
-  "MET-WND-002": "assets/images/anemometer.png",
-  "MET-PRS-001": "assets/images/barometer.png",
-  "MET-RNG-001": "assets/images/rain_gauge.png",
-  "MET-RNG-002": "assets/images/rain_gauge.png",
-  "MET-TMP-001": "assets/images/thermometer_digital.png",
-  "MET-HYG-001": "assets/images/hygrometer.png",
-  "MET-RAD-001": "assets/images/pyranometer.png",
-  "MET-AWS-001": "assets/images/aws.png",
-  "MET-TST-001": "assets/images/thermometer_test.png"
-};
-
-/* ---------- Data awal ---------- */
-
-const MOCK_INSTRUMENTS = [
-  {
-    instrument_id: 1,
-    instrument_code: "MET-WND-001",
-    instrument_name: "Anemometer",
-    category_name: "Wind Measurement",
-    brand: "Young",
-    model: "05103",
-    condition: "good",
-    status: "deployed",
-    description: "Mengukur kecepatan dan arah angin."
-  },
-  {
-    instrument_id: 2,
-    instrument_code: "MET-WND-002",
-    instrument_name: "Anemometer",
-    category_name: "Wind Measurement",
-    brand: "Young",
-    model: "05103",
-    condition: "good",
-    status: "borrowed",
-    description: "Mengukur kecepatan dan arah angin."
-  },
-  {
-    instrument_id: 3,
-    instrument_code: "MET-PRS-001",
-    instrument_name: "Barometer Digital",
-    category_name: "Atmospheric Pressure",
-    brand: "Vaisala",
-    model: "PTB330",
-    condition: "good",
-    status: "available",
-    description: "Mengukur tekanan udara."
-  },
-  {
-    instrument_id: 4,
-    instrument_code: "MET-RNG-001",
-    instrument_name: "Rain Gauge",
-    category_name: "Precipitation Measurement",
-    brand: "Davis",
-    model: "7852",
-    condition: "good",
-    status: "available",
-    description: "Mengukur curah hujan (tipping bucket)."
-  },
-  {
-    instrument_id: 5,
-    instrument_code: "MET-RNG-002",
-    instrument_name: "Rain Gauge",
-    category_name: "Precipitation Measurement",
-    brand: "Davis",
-    model: "7852",
-    condition: "fair",
-    status: "deployed",
-    description: "Terpasang di stasiun ARG-001."
-  },
-  {
-    instrument_id: 6,
-    instrument_code: "MET-TMP-001",
-    instrument_name: "Termometer Digital",
-    category_name: "Temperature Measurement",
-    brand: "Campbell",
-    model: "HMP60",
-    condition: "good",
-    status: "available",
-    description: "Mengukur suhu udara."
-  },
-  {
-    instrument_id: 7,
-    instrument_code: "MET-HYG-001",
-    instrument_name: "Hygrometer",
-    category_name: "Humidity Measurement",
-    brand: "Vaisala",
-    model: "HMP155",
-    condition: "fair",
-    status: "maintenance",
-    description: "Sedang dikalibrasi ulang."
-  },
-  {
-    instrument_id: 8,
-    instrument_code: "MET-RAD-001",
-    instrument_name: "Pyranometer",
-    category_name: "Radiation Measurement",
-    brand: "Kipp & Zonen",
-    model: "CMP3",
-    condition: "good",
-    status: "borrowed",
-    description: "Mengukur radiasi matahari."
-  },
-  {
-    instrument_id: 9,
-    instrument_code: "MET-AWS-001",
-    instrument_name: "Automatic Weather Station",
-    category_name: "Automatic Weather Station",
-    brand: "Davis",
-    model: "Vantage Pro2",
-    condition: "good",
-    status: "deployed",
-    description: "Terpasang di AWS-001, Kampus."
-  },
-  {
-    instrument_id: 10,
-    instrument_code: "MET-TST-001",
-    instrument_name: "Thermometer Test",
-    category_name: "Temperature Measurement",
-    brand: "Test Brand",
-    model: "T-001",
-    condition: "good",
-    status: "maintenance",
-    description: "Instrumen untuk pengujian."
-  }
-];
-
-/* ---------- Label status ---------- */
+/* ---------- Label ---------- */
 
 const STATUS_LABEL = {
   available: "Tersedia",
   borrowed: "Dipinjam",
   maintenance: "Perawatan",
-  deployed: "Terpasang di stasiun"
+  deployed: "Terpasang di lapangan"
 };
 
-/* ---------- Helper data ---------- */
+const CONDITION_LABEL = {
+  good: "Baik",
+  fair: "Cukup",
+  poor: "Kurang baik",
+  damaged: "Rusak",
+  unknown: "Belum dicek"
+};
 
-function cloneInstruments(items) {
-  return JSON.parse(JSON.stringify(items));
+/* ---------- Penyimpanan lokal ---------- */
+
+function clone(value) {
+  return JSON.parse(JSON.stringify(value));
 }
 
-/* ---------- Menambahkan gambar instrumen ---------- */
-
-function addInstrumentImages(items) {
-  return items.map(item => ({
-    ...item,
-    image_url:
-      item.image_url ||
-      INSTRUMENT_IMAGES[item.instrument_code] ||
-      null
-  }));
-}
-
-/* ---------- Mengambil data lokal ---------- */
-
-function getLocalInstruments() {
+function ensureDataVersion() {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-
-    if (saved === null) {
-      return null;
+    if (localStorage.getItem(VERSION_KEY) !== DATA_VERSION) {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(REQUEST_STORAGE_KEY);
+      localStorage.removeItem(RETURN_KEY);
+      localStorage.setItem(VERSION_KEY, DATA_VERSION);
     }
+  } catch (error) {
+    console.warn("localStorage tidak tersedia:", error);
+  }
+}
+
+ensureDataVersion();
+
+function readList(key) {
+  try {
+    const saved = localStorage.getItem(key);
+    if (saved === null) return null;
 
     const parsed = JSON.parse(saved);
-
     return Array.isArray(parsed) ? parsed : null;
 
   } catch (error) {
@@ -180,45 +72,47 @@ function getLocalInstruments() {
   }
 }
 
-/* ---------- Menyimpan data ---------- */
+function writeList(key, items) {
+  if (!Array.isArray(items)) {
+    throw new Error("Data harus berupa array.");
+  }
+
+  localStorage.setItem(key, JSON.stringify(items));
+  return true;
+}
+
+/* ---------- Gambar instrumen ---------- */
+
+function addInstrumentImages(items) {
+  return items.map(item => ({
+    ...item,
+    image_url: item.image_url || null
+  }));
+}
+
+/* ---------- Instrumen ---------- */
 
 function saveInstruments(items) {
   try {
-    if (!Array.isArray(items)) {
-      throw new Error("Data instrumen harus berupa array.");
-    }
-
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(items)
-    );
-
-    return true;
-
+    return writeList(STORAGE_KEY, items);
   } catch (error) {
     console.error("Gagal menyimpan data instrumen:", error);
     return false;
   }
 }
 
-/* ---------- Mengambil seluruh inventaris ---------- */
-
 async function getInstruments() {
-  const localData = getLocalInstruments();
+  const local = readList(STORAGE_KEY);
 
-  // Prioritaskan data yang tersimpan di browser.
-  if (localData !== null) {
-    return addInstrumentImages(localData);
+  // Data yang tersimpan di browser diprioritaskan.
+  if (local !== null) {
+    return addInstrumentImages(local);
   }
 
-  // Gunakan data demo selama backend belum aktif.
   if (USE_MOCK) {
-    return addInstrumentImages(
-      cloneInstruments(MOCK_INSTRUMENTS)
-    );
+    return addInstrumentImages(clone(MOCK_INSTRUMENTS));
   }
 
-  // Mengambil data dari backend.
   const response = await fetch(`${API_BASE}/instruments`);
 
   if (!response.ok) {
@@ -234,20 +128,150 @@ async function getInstruments() {
   return addInstrumentImages(data);
 }
 
-/* ---------- Menghapus data lokal ---------- */
-
 function resetLocalInstruments() {
   try {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(REQUEST_STORAGE_KEY);
+    localStorage.removeItem(RETURN_KEY);
     return true;
-
   } catch (error) {
     console.error("Gagal menghapus data lokal:", error);
     return false;
   }
 }
 
-/* ---------- Sinkronisasi data antar-tab ---------- */
+/* ---------- Pengajuan peminjaman ---------- */
+
+function loadRequests() {
+  const local = readList(REQUEST_STORAGE_KEY);
+  return local !== null ? local : clone(MOCK_REQUESTS);
+}
+
+function saveRequestList(items) {
+  return writeList(REQUEST_STORAGE_KEY, items);
+}
+
+function nextNumber(items, field, prefix) {
+  const max = items.reduce((highest, item) => {
+    const n = parseInt(String(item[field] || "").replace(prefix, ""), 10);
+    return Number.isNaN(n) ? highest : Math.max(highest, n);
+  }, 0);
+
+  return `${prefix}${String(max + 1).padStart(3, "0")}`;
+}
+
+function addRequest(data) {
+  const items = loadRequests();
+
+  const record = {
+    request_id: nextNumber(items, "request_id", "REQ-"),
+    submitted_at: new Date().toISOString(),
+    status: "pending",
+    ...data
+  };
+
+  items.push(record);
+  saveRequestList(items);
+
+  return record;
+}
+
+/* ---------- Pengajuan pengembalian ---------- */
+
+function loadReturns() {
+  const local = readList(RETURN_KEY);
+  return local !== null ? local : clone(MOCK_RETURNS);
+}
+
+function saveReturnList(items) {
+  return writeList(RETURN_KEY, items);
+}
+
+function addReturn(data) {
+  const items = loadReturns();
+
+  const record = {
+    return_id: nextNumber(items, "return_id", "RET-"),
+    submitted_at: new Date().toISOString(),
+    status: "pending",
+    ...data
+  };
+
+  items.push(record);
+  saveReturnList(items);
+
+  return record;
+}
+
+/* ---------- Jenis instrumen (nama generik) ---------- */
+
+/* Mengelompokkan unit per nama generik, berurutan sesuai kategori. */
+function groupByGeneric(items) {
+  const groups = new Map();
+
+  items.forEach(item => {
+    const key = item.generic_name || item.instrument_name;
+
+    if (!groups.has(key)) {
+      groups.set(key, {
+        generic_name: key,
+        category_name: item.category_name,
+        units: []
+      });
+    }
+
+    groups.get(key).units.push(item);
+  });
+
+  return [...groups.values()].sort((a, b) =>
+    a.category_name.localeCompare(b.category_name) ||
+    a.generic_name.localeCompare(b.generic_name)
+  );
+}
+
+/* Merek dan model digabung, bagian yang kosong dilewati. */
+function brandModel(item) {
+  return [item.brand, item.model].filter(Boolean).join(" ");
+}
+
+/* ---------- AWS dan data pengamatan ---------- */
+
+/* Data pengamatan masih dummy. Waktu pengamatan dibulatkan ke jam terakhir. */
+function latestObservationTime() {
+  const now = new Date();
+  now.setMinutes(0, 0, 0);
+  return now;
+}
+
+async function getAwsStations() {
+  const instruments = await getInstruments();
+
+  if (USE_MOCK) {
+    const observedAt = latestObservationTime();
+
+    return AWS_STATIONS.map(station => {
+      const instrument = instruments.find(item =>
+        item.instrument_code === station.instrument_code
+      );
+
+      return {
+        ...clone(station),
+        instrument,
+        observed_at: observedAt.toISOString()
+      };
+    });
+  }
+
+  const response = await fetch(`${API_BASE}/stations`);
+
+  if (!response.ok) {
+    throw new Error("Gagal mengambil data AWS.");
+  }
+
+  return response.json();
+}
+
+/* ---------- Sinkronisasi antar-tab ---------- */
 
 window.addEventListener("storage", event => {
   if (event.key === STORAGE_KEY) {

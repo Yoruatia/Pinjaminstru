@@ -6,7 +6,6 @@
 <title>Dashboard Admin | PinjamInstru</title>
 
 <link rel="stylesheet" href="../css/style.css">
-<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 
 <style>
 * { box-sizing: border-box; }
@@ -15,7 +14,6 @@ body {
   margin: 0;
   background: #f5f8fc;
   color: #24364b;
-  font-family: 'Nunito Sans', sans-serif;
 }
 
 .admin-layout { display: flex; min-height: 100vh; }
@@ -442,7 +440,7 @@ td {
 
         <div class="stat-card">
           <h3 id="deployedCount">0</h3>
-          <p>Terpasang di Stasiun</p>
+          <p>Terpasang di Lapangan</p>
         </div>
       </section>
 
@@ -467,7 +465,7 @@ td {
               <option value="available">Tersedia</option>
               <option value="borrowed">Dipinjam</option>
               <option value="maintenance">Perawatan</option>
-              <option value="deployed">Terpasang di stasiun</option>
+              <option value="deployed">Terpasang di lapangan</option>
             </select>
 
             <button class="btn" onclick="openAddModal()">
@@ -532,12 +530,12 @@ td {
 
       <div class="form-group">
         <label for="instrumentBrand">Merek</label>
-        <input id="instrumentBrand" required>
+        <input id="instrumentBrand">
       </div>
 
       <div class="form-group">
         <label for="instrumentModel">Model</label>
-        <input id="instrumentModel" required>
+        <input id="instrumentModel">
       </div>
 
       <div class="form-group">
@@ -546,6 +544,8 @@ td {
           <option value="good">Baik</option>
           <option value="fair">Cukup</option>
           <option value="poor">Kurang Baik</option>
+          <option value="damaged">Rusak</option>
+          <option value="unknown">Belum diperiksa</option>
         </select>
       </div>
 
@@ -555,7 +555,7 @@ td {
           <option value="available">Tersedia</option>
           <option value="borrowed">Dipinjam</option>
           <option value="maintenance">Perawatan</option>
-          <option value="deployed">Terpasang di stasiun</option>
+          <option value="deployed">Terpasang di lapangan</option>
         </select>
       </div>
 
@@ -575,6 +575,7 @@ td {
   </div>
 </div>
 
+<script src="../js/mock-data.js"></script>
 <script src="../js/api.js"></script>
 
 <script>
@@ -582,7 +583,7 @@ const labels = {
   available: "Tersedia",
   borrowed: "Dipinjam",
   maintenance: "Perawatan",
-  deployed: "Terpasang di stasiun"
+  deployed: "Terpasang di lapangan"
 };
 
 let instruments = [];
@@ -602,7 +603,9 @@ function conditionLabel(condition) {
   return {
     good: "Baik",
     fair: "Cukup",
-    poor: "Kurang Baik"
+    poor: "Kurang Baik",
+    damaged: "Rusak",
+    unknown: "Belum diperiksa"
   }[condition] || condition || "-";
 }
 
@@ -662,6 +665,7 @@ function renderTable() {
     const searchable = [
       item.instrument_code,
       item.instrument_name,
+      item.generic_name,
       item.brand,
       item.model,
       item.category_name
@@ -694,10 +698,10 @@ function renderTable() {
 
       <td>
         <div class="instrument-name">
-          ${escapeHTML(item.instrument_name)}
+          ${escapeHTML(item.generic_name || item.instrument_name)}
         </div>
         <div class="muted">
-          ${escapeHTML(item.description)}
+          ${escapeHTML(item.instrument_name)}
         </div>
       </td>
 
@@ -756,8 +760,8 @@ function editInstrument(id) {
   document.getElementById("instrumentCode").disabled = true;
   document.getElementById("instrumentName").value = item.instrument_name;
   document.getElementById("instrumentCategory").value = item.category_name;
-  document.getElementById("instrumentBrand").value = item.brand;
-  document.getElementById("instrumentModel").value = item.model;
+  document.getElementById("instrumentBrand").value = item.brand || "";
+  document.getElementById("instrumentModel").value = item.model || "";
   document.getElementById("instrumentCondition").value = item.condition;
   document.getElementById("instrumentStatus").value = item.status;
   document.getElementById("instrumentDescription").value =
@@ -786,6 +790,7 @@ document.getElementById("instrumentForm")
     const data = {
       instrument_code: code,
       instrument_name: document.getElementById("instrumentName").value.trim(),
+      generic_name: (instruments.find(i => i.instrument_id === editingId) || {}).generic_name || document.getElementById("instrumentName").value.trim(),
       category_name: document.getElementById("instrumentCategory").value.trim(),
       brand: document.getElementById("instrumentBrand").value.trim(),
       model: document.getElementById("instrumentModel").value.trim(),

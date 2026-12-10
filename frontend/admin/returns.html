@@ -6,7 +6,6 @@
   <title>Manajemen Pengembalian | PinjamInstru</title>
 
   <link rel="stylesheet" href="../css/style.css">
-  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 
   <style>
     * { box-sizing: border-box; }
@@ -15,7 +14,6 @@
       margin: 0;
       background: #f5f8fc;
       color: #24364b;
-      font-family: 'Nunito Sans', sans-serif;
     }
 
     .admin-layout {
@@ -574,6 +572,7 @@
 </div>
 
 
+<script src="../js/mock-data.js"></script>
 <script src="../js/api.js"></script>
 
 <script>
@@ -581,7 +580,6 @@
    MANAJEMEN PENGEMBALIAN PINJAMINSTRU
    ========================================================== */
 
-const RETURN_KEY = "pinjaminstru_return_requests";
 
 let returns = [];
 let instruments = [];
@@ -643,26 +641,14 @@ function showMessage(message, type = "info") {
 /* ---------- Membaca data pengembalian ---------- */
 
 function getReturns() {
-  try {
-    const saved = localStorage.getItem(RETURN_KEY);
-    const parsed = saved ? JSON.parse(saved) : [];
-
-    return Array.isArray(parsed) ? parsed : [];
-
-  } catch (error) {
-    console.error("Gagal membaca pengembalian:", error);
-    return [];
-  }
+  return loadReturns();
 }
 
 
 /* ---------- Menyimpan data pengembalian ---------- */
 
 function saveReturns() {
-  localStorage.setItem(
-    RETURN_KEY,
-    JSON.stringify(returns)
-  );
+  saveReturnList(returns);
 }
 
 
@@ -739,7 +725,7 @@ function renderTable() {
 
       <td>
         <div class="main-text">
-          ${escapeHTML(item.instrument_name)}
+          ${escapeHTML(item.generic_name || item.instrument_name)}
         </div>
         <div class="muted">
           ${escapeHTML(item.instrument_code)}
@@ -811,8 +797,8 @@ function showDetail(returnId) {
     ["Email", item.borrower_email],
     ["Nomor Telepon", item.borrower_phone],
     ["Kode Instrumen", item.instrument_code],
-    ["Nama Instrumen", item.instrument_name],
-    ["Jumlah Alat", item.quantity],
+    ["Jenis Instrumen", item.generic_name || item.instrument_name],
+    ["Nama Spesifik", item.instrument_name],
     ["Tanggal Pengembalian", formatDate(item.actual_return_date)],
     ["Kondisi Instrumen", item.condition_label || conditionLabel(item.condition)],
     ["Catatan Pengembalian", item.notes || "-"],
