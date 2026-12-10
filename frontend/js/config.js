@@ -18,4 +18,4 @@ const SUPABASE_ANON_KEY = "sb_publishable_Cinj6Dn2xTWQaG6-vDfzAA_3i2CKLNz";
 
 /* Selama data pengamatan AWS di database masih contoh, biarkan true.
    Ubah ke false setelah data asli masuk. */
-const OBSERVATION_IS_DUMMY = false;
+const OBSERVATION_IS_DUMMY = true;

@@ -518,7 +518,7 @@ async function initBorrowingForm() {
 
       showNotice({
         title: "Formulir peminjaman berhasil diisi",
-        message: "Peminjamanmu telah diterima. Terima kasih telah menggunakan layanan PinjamInstru."
+        message: "Peminjamanmu telah diterima dan menunggu persetujuan pengelola. Hasilnya akan dikirim ke emailmu."
       });
 
     } catch (error) {
@@ -586,7 +586,7 @@ async function initReturningForm() {
 
       showNotice({
         title: "Formulir pengembalian berhasil diisi",
-        message: "Pengembalianmu telah diterima dan menunggu verifikasi pengelola. Terima kasih telah menggunakan layanan PinjamInstru."
+        message: "Pengembalianmu telah diterima dan menunggu konfirmasi pengelola. Konfirmasinya akan dikirim ke emailmu."
       });
 
     } catch (error) {
