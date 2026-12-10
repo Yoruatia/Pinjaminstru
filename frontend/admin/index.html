@@ -492,9 +492,7 @@ td {
           </table>
         </div>
 
-        <div class="notice">
-          Perubahan data disimpan pada browser ini melalui localStorage.
-        </div>
+        <div class="notice" id="dataNotice"></div>
 
       </section>
     </section>
@@ -525,8 +523,7 @@ td {
 
       <div class="form-group">
         <label for="instrumentCategory">Kategori</label>
-        <input id="instrumentCategory" required
-          placeholder="Contoh: Wind Measurement">
+        <select id="instrumentCategory" required></select>
       </div>
 
       <div class="form-group">
@@ -576,8 +573,11 @@ td {
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/mock-data.js"></script>
+<script src="../js/config.js"></script>
 <script src="../js/api.js"></script>
+<script src="../js/admin-api.js"></script>
 
 <script>
 const labels = {
@@ -608,15 +608,6 @@ function conditionLabel(condition) {
     damaged: "Rusak",
     unknown: "Belum diperiksa"
   }[condition] || condition || "-";
-}
-
-// Simpan melalui fungsi dari api.js
-function saveData() {
-  if (typeof saveInstruments !== "function") {
-    throw new Error("Fungsi saveInstruments() tidak ditemukan di api.js");
-  }
-
-  saveInstruments(instruments);
 }
 
 function renderStats() {
@@ -771,9 +762,13 @@ function editInstrument(id) {
   document.getElementById("instrumentModal").classList.add("show");
 }
 
+let saving = false;
+
 document.getElementById("instrumentForm")
-  .addEventListener("submit", event => {
+  .addEventListener("submit", async event => {
     event.preventDefault();
+
+    if (saving) return;
 
     const code = document.getElementById("instrumentCode")
       .value.trim();
@@ -788,10 +783,13 @@ document.getElementById("instrumentForm")
       return;
     }
 
+    const name = document.getElementById("instrumentName").value.trim();
+    const existing = instruments.find(i => i.instrument_id === editingId) || {};
+
     const data = {
       instrument_code: code,
-      instrument_name: document.getElementById("instrumentName").value.trim(),
-      generic_name: (instruments.find(i => i.instrument_id === editingId) || {}).generic_name || document.getElementById("instrumentName").value.trim(),
+      instrument_name: name,
+      generic_name: existing.generic_name || name,
       category_name: document.getElementById("instrumentCategory").value.trim(),
       brand: document.getElementById("instrumentBrand").value.trim(),
       model: document.getElementById("instrumentModel").value.trim(),
@@ -800,32 +798,19 @@ document.getElementById("instrumentForm")
       description: document.getElementById("instrumentDescription").value.trim()
     };
 
-    if (editingId !== null) {
-      instruments = instruments.map(item =>
-        item.instrument_id === editingId
-          ? { ...item, ...data }
-          : item
-      );
-    } else {
-      const nextId = Math.max(
-        0,
-        ...instruments.map(i => Number(i.instrument_id) || 0)
-      ) + 1;
-
-      instruments.push({
-        instrument_id: nextId,
-        ...data
-      });
-    }
+    saving = true;
 
     try {
-      saveData();
+      await AdminAPI.saveInstrument(data, editingId);
+      instruments = await getInstruments();
       closeModal();
       renderAll();
       alert("Data instrumen berhasil disimpan.");
     } catch (error) {
       console.error(error);
-      alert("Gagal menyimpan data instrumen. Periksa api.js.");
+      alert(AdminAPI.errorMessage(error));
+    } finally {
+      saving = false;
     }
   });
 
@@ -838,9 +823,23 @@ document.getElementById("categoryFilter")
 document.getElementById("statusFilter")
   .addEventListener("change", renderTable);
 
+async function fillCategoryOptions() {
+  const select = document.getElementById("instrumentCategory");
+  const categories = await AdminAPI.getCategories();
+
+  select.innerHTML = categories.map(c =>
+    `<option value="${escapeHTML(c.category_name)}">${escapeHTML(c.category_name)}</option>`
+  ).join("");
+}
+
+document.getElementById("dataNotice").textContent = AdminAPI.isMock
+  ? "Mode contoh: data disimpan sementara pada browser ini (localStorage). Isi js/config.js untuk memakai database."
+  : "Data dibaca langsung dari database. Pengajuan baru muncul otomatis.";
+
 async function initAdmin() {
   try {
     instruments = await getInstruments();
+    await fillCategoryOptions();
     renderAll();
   } catch (error) {
     document.getElementById("resultCount").textContent =
@@ -849,7 +848,7 @@ async function initAdmin() {
     document.getElementById("instrumentTable").innerHTML = `
       <tr>
         <td colspan="7" class="empty">
-          Gagal memuat data instrumen. Periksa api.js.
+          ${escapeHTML(AdminAPI.errorMessage(error))}
         </td>
       </tr>
     `;
@@ -858,7 +857,7 @@ async function initAdmin() {
   }
 }
 
-initAdmin();
+AdminAPI.start(initAdmin);
 </script>
 
 </body>

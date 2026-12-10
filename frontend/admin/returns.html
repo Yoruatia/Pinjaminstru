@@ -546,9 +546,7 @@
           </table>
         </div>
 
-        <div class="notice">
-          Data pengembalian disimpan sementara pada browser melalui localStorage.
-        </div>
+        <div class="notice" id="dataNotice"></div>
 
       </section>
 
@@ -573,8 +571,11 @@
 </div>
 
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/mock-data.js"></script>
+<script src="../js/config.js"></script>
 <script src="../js/api.js"></script>
+<script src="../js/admin-api.js"></script>
 
 <script>
 /* ==========================================================
@@ -639,17 +640,33 @@ function showMessage(message, type = "info") {
 }
 
 
-/* ---------- Membaca data pengembalian ---------- */
+/* ---------- Memuat data ---------- */
 
-function getReturns() {
-  return loadReturns();
+async function loadData() {
+  returns = await AdminAPI.getReturns();
+  renderAll();
 }
 
+let busy = false;
 
-/* ---------- Menyimpan data pengembalian ---------- */
+async function runAction(action, successMessage) {
+  if (busy) return;
+  busy = true;
 
-function saveReturns() {
-  saveReturnList(returns);
+  try {
+    await action();
+    await loadData();
+    showMessage(successMessage, "success");
+
+  } catch (error) {
+    console.error("Gagal memproses pengembalian:", error);
+    showMessage(AdminAPI.errorMessage(error), "error");
+
+    try { await loadData(); } catch (_) { /* abaikan */ }
+
+  } finally {
+    busy = false;
+  }
 }
 
 
@@ -834,130 +851,41 @@ document.getElementById("detailModal")
 
 /* ---------- Konfirmasi pengembalian ---------- */
 
-async function approveReturn(returnId) {
-  const item = returns.find(request =>
-    request.return_id === returnId
-  );
+function approveReturn(returnId) {
+  const item = returns.find(record => record.return_id === returnId);
 
   if (!item || item.status !== "pending") {
     showMessage("Pengajuan ini sudah diproses.", "error");
     return;
   }
 
-  const confirmed = confirm(
-    `Konfirmasi pengembalian ${item.instrument_name} dari ${item.borrower_name}?`
+  if (!confirm(`Konfirmasi pengembalian ${item.instrument_name} dari ${item.borrower_name}?`)) return;
+
+  runAction(
+    () => AdminAPI.approveReturn(item),
+    item.condition === "good"
+      ? "Pengembalian berhasil dikonfirmasi. Status instrumen berubah menjadi Tersedia."
+      : "Pengembalian berhasil dikonfirmasi. Instrumen masuk ke status Perawatan karena kondisinya perlu diperiksa."
   );
-
-  if (!confirmed) return;
-
-  try {
-    // Ambil inventaris terbaru.
-    instruments = await getInstruments();
-
-    const instrument = instruments.find(device =>
-      String(device.instrument_id) === String(item.instrument_id)
-    );
-
-    if (!instrument) {
-      showMessage(
-        "Instrumen tidak ditemukan dalam inventaris.",
-        "error"
-      );
-      return;
-    }
-
-    if (instrument.status !== "borrowed") {
-      showMessage(
-        "Status instrumen bukan Dipinjam. Periksa inventaris terlebih dahulu.",
-        "error"
-      );
-      return;
-    }
-
-    // Kondisi alat menentukan status inventaris.
-    if (item.condition === "good") {
-      instrument.status = "available";
-    } else {
-      instrument.status = "maintenance";
-    }
-
-    const inventorySaved = saveInstruments(instruments);
-
-    if (inventorySaved === false) {
-      throw new Error("Gagal menyimpan inventaris.");
-    }
-
-    item.status = "approved";
-    item.approved_at = new Date().toISOString();
-
-    saveReturns();
-
-    returns = getReturns();
-    renderAll();
-
-    if (item.condition === "good") {
-      showMessage(
-        "Pengembalian berhasil dikonfirmasi. Status instrumen berubah menjadi Tersedia.",
-        "success"
-      );
-    } else {
-      showMessage(
-        "Pengembalian berhasil dikonfirmasi. Instrumen masuk ke status Perawatan karena kondisinya perlu diperiksa.",
-        "success"
-      );
-    }
-
-  } catch (error) {
-    console.error("Gagal mengonfirmasi pengembalian:", error);
-
-    showMessage(
-      "Terjadi kesalahan saat mengonfirmasi pengembalian. Periksa penyimpanan data.",
-      "error"
-    );
-  }
 }
 
 
 /* ---------- Menolak pengembalian ---------- */
 
 function rejectReturn(returnId) {
-  const item = returns.find(request =>
-    request.return_id === returnId
-  );
+  const item = returns.find(record => record.return_id === returnId);
 
   if (!item || item.status !== "pending") {
     showMessage("Pengajuan ini sudah diproses.", "error");
     return;
   }
 
-  const confirmed = confirm(
-    `Tolak pengembalian ${item.instrument_name} dari ${item.borrower_name}?`
+  if (!confirm(`Tolak pengembalian ${item.instrument_name} dari ${item.borrower_name}?`)) return;
+
+  runAction(
+    () => AdminAPI.rejectReturn(item),
+    "Pengajuan pengembalian ditolak. Status instrumen tetap Dipinjam."
   );
-
-  if (!confirmed) return;
-
-  try {
-    item.status = "rejected";
-    item.rejected_at = new Date().toISOString();
-
-    saveReturns();
-
-    returns = getReturns();
-    renderAll();
-
-    showMessage(
-      "Pengajuan pengembalian ditolak. Status instrumen tetap Dipinjam.",
-      "success"
-    );
-
-  } catch (error) {
-    console.error("Gagal menolak pengembalian:", error);
-
-    showMessage(
-      "Pengajuan gagal diperbarui.",
-      "error"
-    );
-  }
 }
 
 
@@ -991,34 +919,35 @@ searchInput.addEventListener("input", renderTable);
 statusFilter.addEventListener("change", renderTable);
 
 document.getElementById("refreshButton")
-  .addEventListener("click", () => {
-    returns = getReturns();
-    renderAll();
-    showMessage("Daftar pengembalian berhasil diperbarui.", "info");
+  .addEventListener("click", async () => {
+    try {
+      await loadData();
+      showMessage("Daftar pengembalian berhasil diperbarui.", "info");
+    } catch (error) {
+      showMessage(AdminAPI.errorMessage(error), "error");
+    }
   });
 
+document.getElementById("dataNotice").textContent = AdminAPI.isMock
+  ? "Mode contoh: data disimpan sementara pada browser ini (localStorage). Isi js/config.js untuk memakai database."
+  : "Data dibaca langsung dari database. Pengajuan baru muncul otomatis.";
 
-/* ---------- Sinkronisasi antar-tab ---------- */
 
-window.addEventListener("storage", event => {
-  if (
-    event.key === RETURN_KEY ||
-    event.key === "pinjaminstru_instruments"
-  ) {
-    returns = getReturns();
-    renderAll();
+/* ---------- Inisialisasi (setelah login admin) ---------- */
+
+AdminAPI.start(async () => {
+  try {
+    await loadData();
+  } catch (error) {
+    console.error(error);
+    document.getElementById("resultCount").textContent = "Gagal memuat data";
+    showMessage(AdminAPI.errorMessage(error), "error");
   }
+
+  AdminAPI.watch(["returns", "borrow_requests"], () => {
+    loadData().catch(error => console.error(error));
+  });
 });
-
-
-/* ---------- Inisialisasi ---------- */
-
-function initReturns() {
-  returns = getReturns();
-  renderAll();
-}
-
-initReturns();
 
 </script>
 

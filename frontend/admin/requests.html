@@ -587,9 +587,7 @@
           </table>
         </div>
 
-        <div class="notice">
-          Data pengajuan saat ini disimpan sementara pada browser melalui localStorage.
-        </div>
+        <div class="notice" id="dataNotice"></div>
 
       </section>
 
@@ -614,8 +612,11 @@
 </div>
 
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/mock-data.js"></script>
+<script src="../js/config.js"></script>
 <script src="../js/api.js"></script>
+<script src="../js/admin-api.js"></script>
 
 <script>
 /* ==========================================================
@@ -672,17 +673,34 @@ function showMessage(message, type = "info") {
 }
 
 
-/* ---------- Membaca data pengajuan ---------- */
+/* ---------- Memuat data ---------- */
 
-function getRequests() {
-  return loadRequests();
+async function loadData() {
+  requests = await AdminAPI.getRequests();
+  renderAll();
 }
 
+let busy = false;
 
-/* ---------- Menyimpan data pengajuan ---------- */
+async function runAction(action, successMessage) {
+  if (busy) return;
+  busy = true;
 
-function saveRequests() {
-  saveRequestList(requests);
+  try {
+    await action();
+    await loadData();
+    showMessage(successMessage, "success");
+
+  } catch (error) {
+    console.error("Gagal memproses pengajuan:", error);
+    showMessage(AdminAPI.errorMessage(error), "error");
+
+    // Tampilkan keadaan terbaru (mis. sudah diproses admin lain).
+    try { await loadData(); } catch (_) { /* abaikan */ }
+
+  } finally {
+    busy = false;
+  }
 }
 
 
@@ -871,122 +889,39 @@ document.getElementById("detailModal")
 
 /* ---------- Menyetujui pengajuan ---------- */
 
-async function approveRequest(requestId) {
-  const request = requests.find(item =>
-    item.request_id === requestId
-  );
+function approveRequest(requestId) {
+  const request = requests.find(item => item.request_id === requestId);
 
   if (!request || request.status !== "pending") {
     showMessage("Pengajuan ini sudah diproses.", "error");
     return;
   }
 
-  const confirmed = confirm(
-    `Setujui peminjaman ${request.instrument_name} oleh ${request.borrower_name}?`
+  if (!confirm(`Setujui peminjaman ${request.instrument_name} oleh ${request.borrower_name}?`)) return;
+
+  runAction(
+    () => AdminAPI.approveRequest(request),
+    "Pengajuan berhasil disetujui. Status instrumen berubah menjadi Dipinjam."
   );
-
-  if (!confirmed) return;
-
-  try {
-    // Baca inventaris terbaru sebelum mengubah status.
-    instruments = await getInstruments();
-
-    const instrument = instruments.find(item =>
-      String(item.instrument_id) === String(request.instrument_id)
-    );
-
-    if (!instrument) {
-      showMessage(
-        "Instrumen tidak ditemukan dalam inventaris.",
-        "error"
-      );
-      return;
-    }
-
-    if (instrument.status !== "available") {
-      showMessage(
-        "Instrumen sudah tidak tersedia. Pengajuan tidak dapat disetujui.",
-        "error"
-      );
-      return;
-    }
-
-    // Ubah status instrumen menjadi dipinjam.
-    instrument.status = "borrowed";
-
-    const inventorySaved = saveInstruments(instruments);
-
-    if (inventorySaved === false) {
-      throw new Error("Gagal menyimpan perubahan inventaris.");
-    }
-
-    // Perbarui status pengajuan.
-    request.status = "approved";
-    request.approved_at = new Date().toISOString();
-
-    saveRequests();
-
-    requests = getRequests();
-
-    renderAll();
-
-    showMessage(
-      "Pengajuan berhasil disetujui. Status instrumen berubah menjadi Dipinjam.",
-      "success"
-    );
-
-  } catch (error) {
-    console.error("Gagal menyetujui pengajuan:", error);
-
-    showMessage(
-      "Terjadi kesalahan saat menyetujui pengajuan. Periksa penyimpanan data.",
-      "error"
-    );
-  }
 }
 
 
 /* ---------- Menolak pengajuan ---------- */
 
 function rejectRequest(requestId) {
-  const request = requests.find(item =>
-    item.request_id === requestId
-  );
+  const request = requests.find(item => item.request_id === requestId);
 
   if (!request || request.status !== "pending") {
     showMessage("Pengajuan ini sudah diproses.", "error");
     return;
   }
 
-  const confirmed = confirm(
-    `Tolak pengajuan ${request.request_id} dari ${request.borrower_name}?`
+  if (!confirm(`Tolak pengajuan ${request.request_id} dari ${request.borrower_name}?`)) return;
+
+  runAction(
+    () => AdminAPI.rejectRequest(request),
+    "Pengajuan berhasil ditolak. Status instrumen tidak berubah."
   );
-
-  if (!confirmed) return;
-
-  request.status = "rejected";
-  request.rejected_at = new Date().toISOString();
-
-  try {
-    saveRequests();
-
-    requests = getRequests();
-
-    renderAll();
-
-    showMessage(
-      "Pengajuan berhasil ditolak. Status instrumen tidak berubah.",
-      "success"
-    );
-
-  } catch (error) {
-    console.error("Gagal menolak pengajuan:", error);
-
-    showMessage(
-      "Pengajuan gagal diperbarui.",
-      "error"
-    );
-  }
 }
 
 
@@ -1020,34 +955,35 @@ searchInput.addEventListener("input", renderTable);
 statusFilter.addEventListener("change", renderTable);
 
 document.getElementById("refreshButton")
-  .addEventListener("click", () => {
-    requests = getRequests();
-    renderAll();
-    showMessage("Daftar pengajuan berhasil diperbarui.", "info");
+  .addEventListener("click", async () => {
+    try {
+      await loadData();
+      showMessage("Daftar pengajuan berhasil diperbarui.", "info");
+    } catch (error) {
+      showMessage(AdminAPI.errorMessage(error), "error");
+    }
   });
 
+document.getElementById("dataNotice").textContent = AdminAPI.isMock
+  ? "Mode contoh: data disimpan sementara pada browser ini (localStorage). Isi js/config.js untuk memakai database."
+  : "Data dibaca langsung dari database. Pengajuan baru muncul otomatis.";
 
-/* ---------- Sinkronisasi antar-tab ---------- */
 
-window.addEventListener("storage", event => {
-  if (
-    event.key === REQUEST_STORAGE_KEY ||
-    event.key === STORAGE_KEY
-  ) {
-    requests = getRequests();
-    renderAll();
+/* ---------- Inisialisasi (setelah login admin) ---------- */
+
+AdminAPI.start(async () => {
+  try {
+    await loadData();
+  } catch (error) {
+    console.error(error);
+    document.getElementById("resultCount").textContent = "Gagal memuat data";
+    showMessage(AdminAPI.errorMessage(error), "error");
   }
+
+  AdminAPI.watch(["borrow_requests"], () => {
+    loadData().catch(error => console.error(error));
+  });
 });
-
-
-/* ---------- Inisialisasi ---------- */
-
-function initRequests() {
-  requests = getRequests();
-  renderAll();
-}
-
-initRequests();
 
 </script>
 
