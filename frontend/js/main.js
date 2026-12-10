@@ -358,6 +358,27 @@ function renderCategoryChips() {
 }
 
 
+const CATALOG_PER_PAGE = 20;
+let catalogPage = 1;
+
+function pagerHTML(current, pages) {
+  if (pages <= 1) return "";
+
+  const nums = Array.from({ length: pages }, (_, i) => i + 1).map(n => `
+    <button type="button" class="pager-btn${n === current ? " is-current" : ""}"
+      data-page="${n}" aria-label="Halaman ${n}"
+      ${n === current ? 'aria-current="page"' : ""}>${n}</button>
+  `).join("");
+
+  return `
+    <button type="button" class="pager-btn" data-page="${current - 1}"
+      aria-label="Halaman sebelumnya" ${current === 1 ? "disabled" : ""}>&lsaquo;</button>
+    ${nums}
+    <button type="button" class="pager-btn" data-page="${current + 1}"
+      aria-label="Halaman berikutnya" ${current === pages ? "disabled" : ""}>&rsaquo;</button>
+  `;
+}
+
 function renderCatalog() {
   const grid = document.getElementById("catalog-grid");
   const searchEl = document.getElementById("search");
@@ -388,11 +409,25 @@ function renderCatalog() {
     );
   });
 
-  countEl.textContent =
-    `${shown.length} dari ${catalogItems.length} instrumen`;
+  const pages = Math.max(1, Math.ceil(shown.length / CATALOG_PER_PAGE));
+
+  catalogPage = Math.min(Math.max(1, catalogPage), pages);
+
+  const start = (catalogPage - 1) * CATALOG_PER_PAGE;
+  const pageItems = shown.slice(start, start + CATALOG_PER_PAGE);
+
+  countEl.textContent = pages > 1
+    ? `Menampilkan ${start + 1}–${start + pageItems.length} dari ${shown.length} instrumen`
+    : `${shown.length} dari ${catalogItems.length} instrumen`;
+
+  ["pager-top", "pager-bottom"].forEach(id => {
+    const el = document.getElementById(id);
+
+    if (el) el.innerHTML = pagerHTML(catalogPage, pages);
+  });
 
   grid.innerHTML = shown.length
-    ? shown.map(cardHTML).join("")
+    ? pageItems.map(cardHTML).join("")
     : `
       <div class="state-msg">
         Tidak ada instrumen yang cocok.
@@ -443,8 +478,21 @@ function initCatalog() {
   // Memasang event listener hanya satu kali.
   if (!catalogInitialized) {
 
-    searchEl.addEventListener("input", renderCatalog);
-    statusEl.addEventListener("change", renderCatalog);
+    searchEl.addEventListener("input", () => { catalogPage = 1; renderCatalog(); });
+    statusEl.addEventListener("change", () => { catalogPage = 1; renderCatalog(); });
+
+    document.querySelectorAll(".pager").forEach(pager => {
+      pager.addEventListener("click", event => {
+        const button = event.target.closest("[data-page]");
+
+        if (!button || button.disabled) return;
+
+        catalogPage = Number(button.dataset.page);
+        renderCatalog();
+
+        document.querySelector(".result-bar").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
 
     chipsEl.addEventListener("click", event => {
       const button = event.target.closest(".chip");
@@ -452,6 +500,7 @@ function initCatalog() {
       if (!button) return;
 
       activeCategory = button.dataset.cat;
+      catalogPage = 1;
 
       renderCategoryChips();
       renderCatalog();
@@ -461,6 +510,7 @@ function initCatalog() {
       searchEl.value = "";
       statusEl.value = "all";
       activeCategory = "all";
+      catalogPage = 1;
 
       renderCategoryChips();
       renderCatalog();

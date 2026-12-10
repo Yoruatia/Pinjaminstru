@@ -615,3 +615,18 @@ body.dlg-open { overflow: hidden; }
 .field-error[hidden] { display: none; }
 .is-invalid, .is-invalid.dd-btn, .dd-btn.is-invalid { border-color: #c62828; }
 input.is-invalid:focus, textarea.is-invalid:focus { outline-color: rgba(198, 40, 40, .35); border-color: #c62828; }
+
+/* ---------- Pagination katalog ---------- */
+.result-tools { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: flex-end; }
+.pager { display: flex; align-items: center; gap: 6px; }
+.pager:empty { display: none; }
+.pager--bottom { justify-content: center; margin-top: 24px; }
+.pager-btn {
+  min-width: 36px; height: 36px; padding: 0 10px; font: inherit; font-weight: 600; cursor: pointer;
+  color: var(--ink); background: var(--white); border: 1px solid #b7c7d3; border-radius: var(--radius);
+}
+.pager-btn:hover:not(:disabled):not(.is-current) { background: var(--sky); }
+.pager-btn.is-current { background: var(--signal); border-color: var(--signal); color: var(--white); }
+.pager-btn:disabled { color: #9aa8b5; background: #eef3f9; cursor: not-allowed; }
+.pager-btn:focus-visible { outline: 3px solid var(--signal); outline-offset: 1px; }
+@media (max-width: 560px) { .result-bar { flex-wrap: wrap; } .result-tools { width: 100%; justify-content: space-between; } }

@@ -58,12 +58,17 @@
 
         <div class="result-bar">
           <span id="result-count" aria-live="polite"></span>
-          <button type="button" class="link-btn" id="reset-filter">Hapus filter</button>
+          <div class="result-tools">
+            <button type="button" class="link-btn" id="reset-filter">Hapus filter</button>
+            <nav class="pager" id="pager-top" aria-label="Halaman katalog"></nav>
+          </div>
         </div>
 
         <div class="instrument-grid" id="catalog-grid">
           <p class="state-msg">Memuat instrumen...</p>
         </div>
+
+        <nav class="pager pager--bottom" id="pager-bottom" aria-label="Halaman katalog (bawah)"></nav>
       </div>
     </section>
   </main>

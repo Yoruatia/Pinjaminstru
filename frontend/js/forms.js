@@ -10,6 +10,25 @@ function todayISO() {
   return new Date(now.getTime() - offset).toISOString().slice(0, 10);
 }
 
+// Batas maksimal pengembalian: 1 tahun setelah tanggal peminjaman.
+function addOneYear(iso) {
+  const [y, mo, d] = iso.split("-").map(Number);
+  const date = new Date(y + 1, mo - 1, d);
+
+  // 29 Feb tahun kabisat -> 28 Feb tahun berikutnya
+  if (date.getMonth() !== mo - 1) date.setDate(0);
+
+  const pad = n => String(n).padStart(2, "0");
+
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function formatDateID(iso) {
+  const [y, mo, d] = iso.split("-");
+
+  return `${d}/${mo}/${y}`;
+}
+
 function valueOf(id) {
   return document.getElementById(id).value.trim();
 }
@@ -167,8 +186,14 @@ const BORROW_RULES = [
     empty: "Rencana pengembalian wajib diisi",
     extra: value => {
       const start = document.getElementById("borrow-date").value;
-      return start && value < start
-        ? "Tanggal pengembalian tidak boleh sebelum tanggal peminjaman"
+
+      if (!start) return "";
+      if (value < start) return "Tanggal pengembalian tidak boleh sebelum tanggal peminjaman";
+
+      const limit = addOneYear(start);
+
+      return value > limit
+        ? `Pengembalian maksimal 1 tahun setelah peminjaman (paling lambat ${formatDateID(limit)})`
         : "";
     }
   },
@@ -373,7 +398,9 @@ async function initBorrowingForm() {
       returnDate.value = borrowDate.value;
     }
 
-    if (returnDate.getAttribute("aria-invalid")) {
+    returnDate.max = borrowDate.value ? addOneYear(borrowDate.value) : "";
+
+    if (returnDate.getAttribute("aria-invalid") || returnDate.value) {
       setFieldError(returnDate, checkRule(BORROW_RULES.find(r => r.id === "return-date")));
     }
   });
@@ -383,6 +410,7 @@ async function initBorrowingForm() {
     clearFormErrors(form);
     borrowDate.min = todayISO();
     returnDate.min = todayISO();
+    returnDate.max = "";
     setTimeout(() => picker.reset(), 0);
   });
 
